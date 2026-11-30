@@ -543,7 +543,7 @@
           <button class="btn-icon btn-main-play" id="btn-play" onclick="togglePlayPause(event)">▶</button>
           <button class="btn-icon" onclick="seekRelative(-5)">↺ 5s</button>
           <button class="btn-icon" onclick="seekRelative(5)">↻ 5s</button>
-          <div class="timecode" id="timecode">00:00 / 00:48</div>
+          <div class="timecode" id="timecode">00:00 / 00:54</div>
         </div>
 
         <div class="ctrl-right">
@@ -556,6 +556,7 @@
             <option value="5">Act VI: Listening to the Crowd</option>
             <option value="6">Act VII: The Surgical Strike</option>
             <option value="7">Act VIII: Engineered Precision</option>
+            <option value="8">Act IX: The Browser Awakens</option>
           </select>
 
           <button class="btn-icon" id="btn-voice" onclick="toggleVoice()" title="Toggle Voice Narration">🔊</button>
@@ -924,7 +925,7 @@ Ready to test. Click "Run Simulated Command" below.
     "merged": true,
     "diagram": "graph TD\n  A[\"CLI commands\"] --> B[\"Fetch HN JSON\"] --> C{\"Valid response?\"}\n  C -- \"yes\" --> D[\"Write cache\"] --> E{\"Write fails?\"}\n  C -- \"no\" --> H[\"Raise error\"]\n  E -- \"yes\" --> F[\"Warn once\"] --> G[\"Return data\"]\n  E -- \"no\" --> G",
     "note": "Resilient cache writing: an unwritable or permission-denied cache directory emits a single safe warning to stderr and returns the fetched data instead of crashing the CLI command."
-  }
+  },
   "42": {
       "title": "feat: HN Radar careers site pages (#23)",
       "merged": true,
@@ -1175,7 +1176,7 @@ Ready to test. Click "Run Simulated Command" below.
     const ctx = canvas.getContext('2d');
 
     function renderFilmFrame() {
-      const actIdx = Math.min(Math.floor(currentTime / 6), 7);
+      const actIdx = Math.min(Math.floor(currentTime / 6), actsData.length - 1);
       const act = actsData[actIdx];
       const actTime = currentTime % 6;
       const actProgress = actTime / 6;
@@ -1489,6 +1490,44 @@ Ready to test. Click "Run Simulated Command" below.
           ctx.fillStyle = '#cbd5e1';
           ctx.fillText(p[1], px + 20, 560);
         });
+      } else if (actIdx === 8) {
+        // Act IX: The Browser Awakens
+        ctx.font = 'bold 24px system-ui';
+        ctx.fillStyle = '#10b981';
+        ctx.fillText(act.quote, 960 - ctx.measureText(act.quote).width/2, 220);
+
+        // Futuristic browser frame with glowing emerald nodes
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(460, 260, 1000, 480);
+
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.fillRect(460, 260, 1000, 480);
+
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 36px system-ui';
+        ctx.fillText('ZERO-BACKEND CLIENT MATCHING', 960 - ctx.measureText('ZERO-BACKEND CLIENT MATCHING').width/2, 340);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '20px system-ui';
+        ctx.fillText('hn-fit.js • 100% Client Sovereignty • Chrome On-Device Gemini Nano', 960 - ctx.measureText('hn-fit.js • 100% Client Sovereignty • Chrome On-Device Gemini Nano').width/2, 400);
+
+        // Pulsing AI core
+        const pulse = Math.sin(actProgress * Math.PI * 4) * 15;
+        ctx.beginPath();
+        ctx.arc(960, 520, 50 + pulse, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+        ctx.fill();
+        ctx.strokeStyle = '#34d399';
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px monospace';
+        ctx.fillText('window.ai.languageModel', 960 - ctx.measureText('window.ai.languageModel').width/2, 526);
+
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = '16px monospace';
+        ctx.fillText('Strict HNDraft.checkClaim() Validation: ZERO HALLUCINATIONS', 960 - ctx.measureText('Strict HNDraft.checkClaim() Validation: ZERO HALLUCINATIONS').width/2, 650);
       }
 
       // Bottom Subtitles & Progress Line
@@ -1576,9 +1615,10 @@ Ready to test. Click "Run Simulated Command" below.
       document.getElementById('scrub-head').style.left = pct + '%';
 
       const s = Math.floor(currentTime);
-      document.getElementById('timecode').textContent = `00:${String(s).padStart(2,'0')} / 00:48`;
+      const totalSecs = Math.floor(TOTAL_DURATION);
+      document.getElementById('timecode').textContent = `00:${String(s).padStart(2,'0')} / 00:${String(totalSecs).padStart(2,'0')}`;
 
-      const newActIdx = Math.min(Math.floor(currentTime / 6), 7);
+      const newActIdx = Math.min(Math.floor(currentTime / 6), actsData.length - 1);
       if (newActIdx !== currentActIdx) {
         currentActIdx = newActIdx;
         if (isPlaying) speakCurrentAct();
@@ -1652,9 +1692,19 @@ Ready to test. Click "Run Simulated Command" below.
       const prObj = prDetails[prKeys[currentActIdx % prKeys.length]];
       if (prObj && prObj.diagram) {
         const mDiv = document.getElementById('qodo-mermaid');
-        mDiv.removeAttribute('data-processed');
-        mDiv.innerHTML = prObj.diagram;
-        mermaid.init(undefined, mDiv);
+        try {
+          const id = 'qodo-mermaid-' + currentActIdx + '-' + Date.now();
+          mermaid.render(id, prObj.diagram).then(({ svg }) => {
+            mDiv.innerHTML = svg;
+          }).catch(err => {
+            console.warn('Blueprint mermaid render catch:', err);
+            mDiv.removeAttribute('data-processed');
+            mDiv.textContent = prObj.diagram;
+            try { mermaid.init(undefined, mDiv); } catch (e) {}
+          });
+        } catch (e) {
+          console.warn('Blueprint mermaid synchronous catch:', e);
+        }
       }
 
       // Setup Terminal
@@ -1685,7 +1735,10 @@ Ready to test. Click "Run Simulated Command" below.
     function setupTerminalForAct(idx) {
       const term = document.getElementById('term-out');
       const btn = document.getElementById('btn-term-run');
-      if (idx === 6) {
+      if (idx === 8) {
+        term.innerHTML = '<span style="color:#4ade80;">$ hnradar</span> radar alex-dev --depth 10\nReady to run full candidate pipeline with depth lookahead.';
+        btn.textContent = '▶ Run: hnradar radar alex-dev';
+      } else if (idx === 6) {
         term.innerHTML = '<span style="color:#4ade80;">$ hnradar</span> draft alex-dev\nReady to generate 5-line outreach note.';
         btn.textContent = '▶ Run: hnradar draft alex-dev';
       } else if (idx === 4) {
