@@ -752,6 +752,20 @@ Ready to test. Click "Run Simulated Command" below.
     "headline": "STOP APPLYING. ARRIVE WITH THE FIX.",
     "sub": "HN Radar: Developer intelligence engineered for builders worldwide.",
     "tech_focus": "Engineering Loop: Developer pair-programming, verify-jobs-parse skill, and Qodo review quality gate."
+  },
+  {
+    "act": "ACT IX",
+    "num": 9,
+    "title": "THE BROWSER AWAKENS",
+    "tagline": "Zero-Backend Parity & On-Device AI",
+    "start": 48,
+    "end": 54,
+    "badge_color": "#10b981",
+    "script": "The intelligence escapes the terminal. Pure client-side matching in your browser with zero personal data transmission, paired with on-device Chrome Gemini Nano synthesizing cited outreach in milliseconds.",
+    "quote": "ZERO BACKEND // 100% CLIENT PRIVACY // GEMINI NANO",
+    "headline": "ON-DEVICE SOVEREIGNTY",
+    "sub": "hn-fit.js zero-backend matching & Chrome on-device AI under strict anti-hallucination verification.",
+    "tech_focus": "site/hn-jobs/hn-fit.js, hn-draft.js, Chrome Prompt API (window.ai), and Site Rules S1-S8."
   }
 ];
     const prDetails = {
@@ -759,7 +773,7 @@ Ready to test. Click "Run Simulated Command" below.
     "title": "feat: add hnradar fetch-hiring command",
     "merged": true,
     "diagram": "graph TD\n  HN[\"HN Algolia API\"] --> Fetch[\"fetch-hiring CLI\"] --> Parser[\"Job Parser\"] --> Jobs[(\"data/jobs.json\")]\n  Fetch --> Table[\"CLI Table Output\"]",
-    "note": "Initial foundation PR. Added fetch-hiring command and core parser. (Qodo automated review errored on first run; diagram synthesized from PR code)."
+    "note": "Initial foundation PR. Added fetch-hiring command and core parser. (Qodo access gate unblocked Nov 11, then reviewed cleanly)."
   },
   "2": {
     "title": "docs: AGENTS.md factory rules",
@@ -911,9 +925,165 @@ Ready to test. Click "Run Simulated Command" below.
     "diagram": "graph TD\n  A[\"CLI commands\"] --> B[\"Fetch HN JSON\"] --> C{\"Valid response?\"}\n  C -- \"yes\" --> D[\"Write cache\"] --> E{\"Write fails?\"}\n  C -- \"no\" --> H[\"Raise error\"]\n  E -- \"yes\" --> F[\"Warn once\"] --> G[\"Return data\"]\n  E -- \"no\" --> G",
     "note": "Resilient cache writing: an unwritable or permission-denied cache directory emits a single safe warning to stderr and returns the fetched data instead of crashing the CLI command."
   }
+  "42": {
+      "title": "feat: HN Radar careers site pages (#23)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobsData[(\"data/jobs.json\")] --> BuildScript[\"build_careers_pages.py\"]\n  BuildScript --> IndexHTML[\"site/hn-jobs/index.html<br/>Filterable Job Explorer\"]\n  BuildScript --> InsightsHTML[\"site/hn-jobs/insights.html<br/>Hiring Trends & Tech Stack Stats\"]\n  BuildScript --> JourneyHTML[\"site/hn-jobs/journey.html<br/>Architecture & Methodology\"]",
+      "note": "Introduced the static job portal (originally site/careers/, renamed to site/hn-jobs/ in PR #83). Generates client-side filterable job explorer, hiring trends insights, and technical journey pages."
+  },
+  "44": {
+      "title": "feat: company page, first slice (#41)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobsData[(\"data/jobs.json\")] --> BuildCompany[\"build_company_pages.py\"]\n  ShowHNData[(\"data/showhn/*.json\")] --> BuildCompany\n  PulseData[(\"data/pulse/*.json\")] --> BuildCompany\n  BuildCompany --> CompanyHTML[\"site/hn-jobs/company.html<br/>Deep Dive with Sentiment & Show HN\"]",
+      "note": "Created company-specific detail pages (company.html) showing hiring history, Show HN stories, and pulse comment sentiment clusters (pros, bugs, asks). Merged into main via PR #42."
+  },
+  "59": {
+      "title": "feat: hnradar radar command and Check yours page (#15)",
+      "merged": true,
+      "diagram": "flowchart TD\n  User([Developer]) --> RadarCLI[\"hnradar radar USERNAME\"]\n  RadarCLI --> StepRunner[\"src/hnradar/steps.py<br/>Times each step: fingerprint -> match -> showhn -> pulse -> draft\"]\n  StepRunner --> FailureRule{\"Step Failed?<br/>(Rule 6 & Rule 10)\"}\n  FailureRule -->|Yes| Halt[\"Halt pipeline<br/>Status: failed (never half-finished)\"]\n  FailureRule -->|No| OutputTable[\"Output formatted table with ranks, scores, Show HN stories, and notes\"]\n  RadarCLI --> WebLanding[\"site/hn-jobs/check.html<br/>Interactive browser-based evaluation\"]",
+      "note": "Introduced the unified hnradar radar USERNAME command chaining all five core subsystems with step timing and failure-halting safety (Rules 6 & 10). Added initial Check yours browser UI."
+  },
+  "60": {
+      "title": "data: refresh jobs.json for November 2026 (#54)",
+      "merged": true,
+      "diagram": "flowchart LR\n  HNAlgolia[\"HN Algolia Thread API\"] --> FetchScript[\"uv run hnradar fetch-hiring\"]\n  FetchScript --> StripCandidates[\"Candidate Filter (PR #46)<br/>Discard self-pitch comments\"]\n  StripCandidates --> JobsFile[(\"data/jobs.json<br/>November 2026 thread: 233 jobs\")]",
+      "note": "Ingested live November 2026 Hacker News hiring thread, yielding 233 clean job listings. Surfaced subtle parser boundary edge cases."
+  },
+  "62": {
+      "title": "fix: parser gaps found on the data refresh (#61)",
+      "merged": true,
+      "diagram": "flowchart TD\n  PostComment[\"Job Comment Text\"] --> HeaderParser[\"parse.py\"]\n  HeaderParser --> RemoteCheck{\"Contains 'not remote' or<br/>'no remote' negation?\"}\n  RemoteCheck -->|Yes| SetRemoteFalse[\"remote = False<br/>(Verb & preposition guard)\"]\n  RemoteCheck -->|No| CheckRemote[\"Evaluate standard remote patterns\"]\n  HeaderParser --> TitleGuard[\"Title-boundary detector prevents glued titles\"]",
+      "note": "Hardened parser against non-remote negations ('not remote', 'no remote') with strict verb/preposition guards and prevented glued title boundaries."
+  },
+  "64": {
+      "title": "feat: radar looks past the top matches for a draft (#55)",
+      "merged": true,
+      "diagram": "flowchart TD\n  MatchResults[\"Top Matched Jobs\"] --> DepthScan[\"--depth Option (Default: 10)\"]\n  DepthScan --> Loop{\"For each candidate in depth\"}\n  Loop --> CheckStory[\"Check Show HN & Pulse\"]\n  CheckStory --> HasSignal{\"Has valid Show HN bug?\"}\n  HasSignal -->|Yes| WriteDraft[\"Synthesize 5-line draft\"]\n  HasSignal -->|No| NextCandidate[\"Try next candidate in ranking\"]\n  WriteDraft --> LimitCheck{\"Limit drafts reached?\"}\n  LimitCheck -->|No| Loop\n  LimitCheck -->|Yes| Complete[\"Return successful radar report\"]",
+      "note": "Added --depth flag to hnradar radar. Scans down into candidate job rankings up to depth limit (default: 10) to locate companies with authentic Show HN bugs for draft synthesis."
+  },
+  "65": {
+      "title": "feat: site rules and a JS port of fingerprint and match, tested against Python (#56)",
+      "merged": true,
+      "diagram": "flowchart LR\n  subgraph PythonReference[\"Python Reference Implementation\"]\n    PyFP[\"src/hnradar/fingerprint.py\"]\n    PyMatch[\"src/hnradar/match.py\"]\n    MakeGolden[\"site/tools/make_fit_golden.py\"]\n    GoldenJSON[(\"tests/fixtures/fit_golden.json<br/>5,798 lines of test cases\")]\n  end\n  subgraph JSClient[\"Zero-Dependency Client Port\"]\n    JSFit[\"site/hn-jobs/hn-fit.js\"]\n    NodeTest[\"node --test site/tests/hn-fit.test.js\"]\n  end\n  PyFP --> MakeGolden\n  PyMatch --> MakeGolden\n  MakeGolden --> GoldenJSON\n  GoldenJSON --> NodeTest\n  JSFit --> NodeTest",
+      "note": "Codified Site Rules S1-S8 in AGENTS.md. Built site/hn-jobs/hn-fit.js, a zero-dependency JS port of fingerprinting and matching validated against Python via a 5,798-line golden test fixture."
+  },
+  "66": {
+      "title": "feat: Check yours finds matches from a GitHub username, in the browser (#56)",
+      "merged": true,
+      "diagram": "flowchart TD\n  UserInput[\"User Enters GitHub Username\"] --> HNGitHub[\"site/hn-jobs/hn-github.js\"]\n  HNGitHub --> CapCheck{\"Repo Count >= 2000?\"}\n  CapCheck -->|Yes| CapError[\"Fail loudly: '2000 or more repos' (Rule S3)\"]\n  CapCheck -->|No| FetchAll[\"Fetch all pages via public GitHub API\"]\n  FetchAll --> ClientFit[\"hn-fit.js: Generate Profile & Compute Matches\"]\n  ClientFit --> DOMRender[\"Render results in check.html via textContent (Rule S1)\"]",
+      "note": "Built hn-github.js for client-side GitHub pagination with 2000-repo cap, rate-limit warnings, timeout handling, and secure DOM rendering using textContent (Rule S1)."
+  },
+  "67": {
+      "title": "feat: Show HN and what users said in the browser match, from one public file (#56)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobsData[(\"data/jobs.json\")] --> BuildScript[\"site/tools/build_signals_data.py\"]\n  ShowHNData[(\"data/showhn/*.json\")] --> BuildScript\n  PulseData[(\"data/pulse/*.json\")] --> BuildScript\n  BuildScript --> SignalsFile[(\"site/hn-jobs/signals.json<br/>One consolidated public file\")]\n  SignalsFile --> BrowserFetch[\"Browser fetch() on check.html\"]\n  BrowserFetch --> ClientSignals[\"hn-fit.js: Instant Show HN & bug lookup\"]",
+      "note": "Consolidated job listings, Show HN stories, and pulse comment sentiment into signals.json, allowing browser clients to perform zero-backend lookups."
+  },
+  "69": {
+      "title": "fix: write the sanitizer's invisible characters as escapes, list licences (#68)",
+      "merged": true,
+      "diagram": "flowchart LR\n  RawInput[\"Untrusted Text\"] --> Sanitizer[\"src/hnradar/sanitize.py\"]\n  Sanitizer --> Escaper[\"Write invisible control chars as \\\\x00-\\\\x1F hex escapes\"]\n  Escaper --> CleanOutput[\"Safe text output\"]\n  LockFile[\"uv.lock\"] --> LicCheck[\"tests/test_readme_licences.py\"]\n  LicCheck --> ReadmeDoc[\"README.md third-party licenses table\"]",
+      "note": "Security hardening: converts invisible ASCII control characters to hex escapes. Added third-party license audit table in README.md."
+  },
+  "71": {
+      "title": "ci: run the Python and site JavaScript tests on every pull request (#70)",
+      "merged": true,
+      "diagram": "flowchart TD\n  GitHubPush[\"PR or Push to main\"] --> CIWorkflow[\".github/workflows/tests.yml\"]\n  CIWorkflow --> Job1[\"Job: Python Tests<br/>uv run pytest -q (1,021 tests)\"]\n  CIWorkflow --> Job2[\"Job: Site JavaScript Tests<br/>node --test (206 tests)\"]\n  Job1 --> Result{\"Both Pass?\"}\n  Job2 --> Result\n  Result -->|Yes| GreenCI[\"Green Checkmark\"]\n  Result -->|No| RedCI[\"Block Merge\"]",
+      "note": "Added GitHub Actions CI workflow (.github/workflows/tests.yml) executing 1,021 pytest unit tests and 206 Node.js browser tests on every PR."
+  },
+  "73": {
+      "title": "docs: the PR description shows a rule 7 table (checklist item 10, #72)",
+      "merged": true,
+      "diagram": "flowchart TD\n  PRAuthor[\"PR Author\"] --> AGENTS[\"AGENTS.md Checklist Item 10\"]\n  AGENTS --> ReqRule7[\"Requirement: PR description must contain Rule 7 edge-case table\"]\n  ReqRule7 --> QualityGate[\"Qodo & Human Review Gate verifies edge-case tests\"]",
+      "note": "Updated AGENTS.md pre-review checklist (Item 10) requiring an explicit Rule 7 edge-case testing table in all PR descriptions."
+  },
+  "75": {
+      "title": "feat: Write a note in the browser, template first, built-in AI optional; Check yours redesigned (#57)",
+      "merged": true,
+      "diagram": "flowchart TD\n  CandidateSelected[\"Selected Company & Cited Bug\"] --> NoteEngine[\"site/hn-jobs/hn-draft.js\"]\n  NoteEngine --> Choice{\"Generation Mode\"}\n  Choice -->|Default| TemplateMode[\"templateDraft()<br/>Deterministic 5-line synthesis\"]\n  Choice -->|Optional Built-in AI| ChromeNano[\"Chrome Prompt API (window.ai.languageModel)<br/>hn-ai.js: Rewords Line 2 only\"]\n  ChromeNano --> ValidateSentence[\"checkClaim()<br/>\u2022 Starts with 'A Show HN that links to'<br/>\u2022 Cites held comments only<br/>\u2022 No hallucinated numbers or links<br/>\u2022 Max 2 extra words\"]\n  ValidateSentence -->|Valid| Combine[\"claimDraft(): Inject into 5-line note\"]\n  ValidateSentence -->|Invalid| Retry{\"Attempt < 2?\"}\n  Retry -->|Yes| ChromeNano\n  Retry -->|No| Fallback[\"Fallback safely to templateDraft()\"]\n  TemplateMode --> CheckDraft[\"checkDraft(): Final 5-line rules & citation check\"]\n  Combine --> CheckDraft\n  CheckDraft --> RenderNote[\"Render note in check.html with citation links\"]",
+      "note": "Browser-based 5-line outreach note drafting (hn-draft.js & hn-ai.js). Default deterministic template with optional Chrome on-device Gemini Nano rewording Line 2 under strict checkClaim() validation."
+  },
+  "79": {
+      "title": "fix: Sourcer and EM are role words; measured the role and remote gaps (#63)",
+      "merged": true,
+      "diagram": "flowchart LR\n  JobHeader[\"Job Post Header\"] --> HeaderRegex[\"parse.py header regex\"]\n  HeaderRegex --> DetectWords[\"Add 'sourcer' ('Talent Sourcer') &<br/>'EM' ('Engineering Manager')\"]\n  DetectWords --> RoleAssigned[\"Role correctly parsed\"]",
+      "note": "Expanded header parsing regex to identify 'Sourcer' and 'EM' as valid roles; measured remote vs hybrid distribution in thread."
+  },
+  "80": {
+      "title": "data: refresh jobs.json (November thread, 229 jobs)",
+      "merged": true,
+      "diagram": "flowchart TD\n  HiringThread[\"November 2026 Thread\"] --> FetchRun[\"fetch-hiring with updated role words\"]\n  FetchRun --> VerifySkill[\".claude/skills/verify-jobs-parse/\"]\n  VerifySkill --> PassCheck{\"All must-keep IDs retained?\"}\n  PassCheck -->|Yes| CommitJobs[(\"data/jobs.json refreshed: 229 jobs\")]",
+      "note": "Refreshed jobs.json for November thread (229 jobs), verified against parser benchmarks with verify-jobs-parse skill."
+  },
+  "81": {
+      "title": "feat: analytics on every careers page, with typed fields and results masked",
+      "merged": true,
+      "diagram": "flowchart TD\n  UserInteraction[\"User interacts with /hn-jobs/\"] --> ClarityScript[\"includes/analytics.js<br/>Microsoft Clarity\"]\n  ClarityScript --> MaskAttribute{\"Element has data-clarity-mask='true'?\"}\n  MaskAttribute -->|Yes: Input, query, result, note| MaskData[\"Mask typed text, usernames & results\"]\n  MaskAttribute -->|No: Button click, scroll| TrackData[\"Record anonymous interaction\"]\n  MaskData --> ComplianceCheck[\"tests/test_site_pages.py (Site Rule S2)\"]",
+      "note": "Integrated privacy-preserving Microsoft Clarity analytics across portal. Enforces Site Rule S2: data-clarity-mask='true' on all inputs and results."
+  },
+  "82": {
+      "title": "feat: product-style look for every careers page (part of #74)",
+      "merged": true,
+      "diagram": "flowchart TD\n  PageLoad[\"Load any /hn-jobs/ page\"] --> LayoutEngine[\"960px Product Layout Container\"]\n  LayoutEngine --> ResponsiveBar[\"Fixed post-run action bar with resize observer\"]\n  LayoutEngine --> DesignTokens[\"Shared --rw-* CSS custom properties\"]\n  LayoutEngine --> TabNav[\"Cohesive navigation across Jobs, Insights, Companies, Check\"]",
+      "note": "Product layout redesign: unified 960px grid, responsive fixed action bar with resize observers, shared design tokens, and accessibility enhancements."
+  },
+  "83": {
+      "title": "feat: rename the section from /careers/ to /hn-jobs/, with redirect pages",
+      "merged": true,
+      "diagram": "flowchart LR\n  OldPath[\"Visitor requests /careers/*.html\"] --> RedirectShim[\"site/redirects/careers/*.html\"]\n  RedirectShim --> MetaRefresh[\"<meta http-equiv='refresh'>\"]\n  RedirectShim --> CanonicalLink[\"<link rel='canonical' href='/hn-jobs/*'>\"]\n  RedirectShim --> QueryPreserve[\"Preserve URL search parameters via JS\"]\n  QueryPreserve --> NewPath[\"New Canonical Path: /hn-jobs/*.html\"]",
+      "note": "Renamed section from /careers/ to /hn-jobs/. Added static redirect stubs preserving search queries and canonical link headers."
+  },
+  "84": {
+      "title": "fix: the parser no longer puts a title, a note or a place where the company goes, and reads a role written in a sentence (#77, #78)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobPost[\"Raw Job Posting\"] --> Parser[\"parse.py\"]\n  Parser --> CompanyDisambig{\"Is company name a job title, note, or location?\"}\n  CompanyDisambig -->|Yes| MarkUnknown[\"Discard false company name\"]\n  CompanyDisambig -->|No| KeepCompany[\"Retain verified company name\"]\n  Parser --> ProseExtractor[\"Sentence-based role extractor ('Acme is hiring engineers')\"]",
+      "note": "Eliminated parser bugs where titles/locations filled company names. Added prose sentence role extraction."
+  },
+  "85": {
+      "title": "fix: the Show HN lookup treats a company called Unknown as no company",
+      "merged": true,
+      "diagram": "flowchart TD\n  CompanyQuery[\"Company Name for Show HN\"] --> UnknownCheck{\"Is company named 'Unknown'?\"}\n  UnknownCheck -->|Yes| SkipLookup[\"Skip Show HN search (treat as no company)\"]\n  UnknownCheck -->|No| AlgoliaSearch[\"Query Algolia HN API\"]\n  SkipLookup --> CleanCache[\"Purge orphaned data/showhn/ files\"]",
+      "note": "Prevents querying Show HN for 'Unknown' company, avoiding false story matches. Dropped stale cache files."
+  },
+  "86": {
+      "title": "data: rebuild jobs.json for the November thread with the parser fixes (#77, #78)",
+      "merged": true,
+      "diagram": "flowchart LR\n  NovThread[\"November Thread Data\"] --> RebuildScript[\"Parser with PR #84 / #85 fixes\"]\n  RebuildScript --> CleanJSON[(\"data/jobs.json: 228 verified jobs\")]",
+      "note": "Rebuilt jobs.json with PR #84/#85 fixes, producing 228 cleanly parsed job listings."
+  },
+  "87": {
+      "title": "fix: a company named after a title is used, and the company page says a post with no company has no Show HN lookup",
+      "merged": true,
+      "diagram": "flowchart TD\n  TitleLine[\"Title Line in Post\"] --> PostLines[\"Lines 2 through 4 following title\"]\n  PostLines --> CompanySearch{\"Contains valid company name pattern?<br/>(Excludes generic nouns & roles)\"}\n  CompanySearch -->|Found within 3 lines| UseCompany[\"Assign company name\"]\n  CompanySearch -->|NotFound| NoCompany[\"Mark post as having no company\"]",
+      "note": "Multi-line fallback parser checks lines 2-4 following a title for legitimate company names while rejecting generic nouns and role terms."
+  },
+  "88": {
+      "title": "data: the Kaveronix post gets its company name",
+      "merged": true,
+      "diagram": "flowchart LR\n  Post50344339[\"Post 50344339\"] --> UpdateField[\"Update company from 'Unknown' to 'Kaveronix'\"]\n  UpdateField --> TargetData[(\"data/jobs.json\")]",
+      "note": "Data correction for Post 50344339 setting company name to Kaveronix using PR #87 parser."
+  },
+  "89": {
+      "title": "feat: work_mode, a hybrid value next to the remote field (#76)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobPost[\"Job Post Text\"] --> WorkModeClassifier[\"parse.py: detect_work_mode()\"]\n  WorkModeClassifier --> ModeResult{\"Work Mode\"}\n  ModeResult -->|Remote mentions| ModeRemote[\"work_mode = 'remote'\"]\n  ModeResult -->|Hybrid mentions| ModeHybrid[\"work_mode = 'hybrid'\"]\n  ModeResult -->|Onsite mentions| ModeOnsite[\"work_mode = 'onsite'\"]\n  ModeResult -->|No mention| ModeNull[\"work_mode = null\"]\n  ModeHybrid --> MatchReason[\"Match reason annotates: '(the post says hybrid)'\"]",
+      "note": "Introduced work_mode taxonomy ('remote', 'hybrid', 'onsite'). Annotates match reasons without altering remote bonus logic."
+  },
+  "90": {
+      "title": "data: jobs.json gets work_mode for every record (#76)",
+      "merged": true,
+      "diagram": "flowchart LR\n  MigrationScript[\"Rebuild jobs with work_mode\"] --> JobsMigration[(\"data/jobs.json: Rebuilt 228 records with work_mode\")]",
+      "note": "Migrated all 228 records in data/jobs.json with work_mode values."
+  },
+  "91": {
+      "title": "fix: the match keeps the work mode of its job (PR 90 finding)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobRecord[\"Job Record with work_mode\"] --> MatchEngine[\"match.py / MatchJob\"]\n  MatchEngine --> TransferField[\"Propagate work_mode into MatchJob\"]\n  TransferField --> TableFormat[\"CLI Table: displays 'hybrid' instead of '? '\"]\n  TransferField --> JSONOutput[\"CLI --json output: preserves work_mode\"]\n  TransferField --> JSClientParity[\"site/hn-jobs/hn-fit.js: identical work_mode display\"]",
+      "note": "Transfers work_mode through MatchJob to prevent hybrid jobs showing as '?' in CLI table and dropping from --json."
+  },
 };
 
-    const TOTAL_DURATION = 48; // 48 seconds cinematic short
+    const TOTAL_DURATION = 54; // 48 seconds cinematic short
     let currentTime = 0;
     let isPlaying = false;
     let voiceEnabled = true;

@@ -352,10 +352,10 @@
   <header>
     <div>
       <h1>HN Radar — Interactive Architecture Specification</h1>
-      <div class="subtitle">Complete technical blueprint synthesized across all 26 closed Pull Requests and Qodo Code Review diagrams.</div>
+      <div class="subtitle">Complete technical blueprint synthesized across all 52 Pull Requests and Qodo Code Review diagrams.</div>
     </div>
     <div class="stats-bar">
-      <div class="stat-badge"><span>PRs Analyzed:</span> <span class="num">26</span></div>
+      <div class="stat-badge"><span>PRs Analyzed:</span> <span class="num">52</span></div>
       <div class="stat-badge"><span>Components:</span> <span class="num">23</span></div>
       <div class="stat-badge"><span>Governance Rules:</span> <span class="num">10</span></div>
       <div class="stat-badge"><span>Quality Gate:</span> <span class="num" style="color:var(--success)">Enforced</span></div>
@@ -365,7 +365,7 @@
   <nav class="nav-tabs">
     <button class="tab-btn active" onclick="switchTab('tab-diagram')">Interactive System Map</button>
     <button class="tab-btn" onclick="switchTab('tab-mermaid')">Mermaid Architecture & Deep Dives (6)</button>
-    <button class="tab-btn" onclick="switchTab('tab-timeline')">PR Evolution Timeline (26 PRs)</button>
+    <button class="tab-btn" onclick="switchTab('tab-timeline')">PR Evolution Timeline (52 PRs)</button>
     <button class="tab-btn" onclick="switchTab('tab-subsystems')">Subsystems Directory</button>
     <button class="tab-btn" onclick="switchTab('tab-governance')">AGENTS.md Governance</button>
     <button class="tab-btn" onclick="switchTab('tab-status')">Works Now vs Planned & Human Gates</button>
@@ -768,17 +768,83 @@
 
       <!-- Filter Controls -->
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0;">
-        <button class="status-filter-btn active" onclick="filterStatus('all')">All Items (16)</button>
-        <button class="status-filter-btn" onclick="filterStatus('works-now')">🟢 Works Now on main (11)</button>
-        <button class="status-filter-btn" onclick="filterStatus('branch-stack')">🟡 In Progress / Branch Stack (3)</button>
-        <button class="status-filter-btn" onclick="filterStatus('planned')">🔵 Planned Roadmap (1)</button>
-        <button class="status-filter-btn" onclick="filterStatus('experiment')">🟣 Historical Spike (1)</button>
+        <button class="status-filter-btn active" onclick="filterStatus('all')">All Items (20)</button>
+        <button class="status-filter-btn" onclick="filterStatus('works-now')">🟢 Works Now on main (16)</button>
+        <button class="status-filter-btn" onclick="filterStatus('planned')">🔵 Planned Roadmap (2)</button>
+        <button class="status-filter-btn" onclick="filterStatus('experiment')">🟣 Historical Spike (2)</button>
       </div>
 
       <!-- Status Grid -->
       <div id="statusGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
         
-        <div class="status-card" data-cat="works-now" style="background: var(--bg-canvas); border: 1px solid #10b981; border-radius: 8px; padding: 16px;">
+        
+        <!-- Newly Merged Careers Stack & Features -->
+        <div class="status-card" data-cat="works-now" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">Careers Web Portal (/hn-jobs/)</h4>
+            <span style="background: rgba(56, 161, 105, 0.2); color: #48bb78; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🟢 WORKS NOW</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Static job explorer, hiring insights, and architecture journey. Renamed from <code>/careers/</code> to <code>/hn-jobs/</code> with redirect shims.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>PRs:</b> #42, #82, #83 | <b>Code:</b> <code>site/hn-jobs/</code></div>
+        </div>
+
+        <div class="status-card" data-cat="works-now" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">Pagefind Careers Search & Company Pages</h4>
+            <span style="background: rgba(56, 161, 105, 0.2); color: #48bb78; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🟢 WORKS NOW</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Full-text static search and company-specific pages with sentiment clusters. Merged into <code>main</code> with careers stack.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>PRs:</b> #43, #44 | <b>Code:</b> <code>site/hn-jobs/company.html</code></div>
+        </div>
+
+        <div class="status-card" data-cat="works-now" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">hnradar radar CLI Pipeline</h4>
+            <span style="background: rgba(56, 161, 105, 0.2); color: #48bb78; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🟢 WORKS NOW</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Automated execution across fingerprint, match, showhn, pulse, and draft with step timing and <code>--depth</code> lookahead.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>PRs:</b> #59, #64 | <b>Code:</b> <code>src/hnradar/radar.py</code></div>
+        </div>
+
+        <div class="status-card" data-cat="works-now" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">In-Browser Match & Gemini Nano Note</h4>
+            <span style="background: rgba(56, 161, 105, 0.2); color: #48bb78; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🟢 WORKS NOW</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Zero-backend JS matcher (<code>hn-fit.js</code>) and 5-line outreach note synthesizer with optional Chrome on-device Gemini Nano.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>PRs:</b> #65, #66, #67, #75 | <b>Code:</b> <code>site/hn-jobs/hn-fit.js</code>, <code>hn-draft.js</code></div>
+        </div>
+
+        <div class="status-card" data-cat="works-now" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">Work Mode Taxonomy (Hybrid / Remote / Onsite)</h4>
+            <span style="background: rgba(56, 161, 105, 0.2); color: #48bb78; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🟢 WORKS NOW</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Tri-modal work classification preserved across data, matcher, CLI tables, and browser portal with reason annotation.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>PRs:</b> #89, #90, #91 | <b>Code:</b> <code>src/hnradar/parse.py</code>, <code>match.py</code></div>
+        </div>
+
+        <div class="status-card" data-cat="works-now" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">Continuous Integration CI Suite</h4>
+            <span style="background: rgba(56, 161, 105, 0.2); color: #48bb78; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🟢 WORKS NOW</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Automated GitHub Actions running 1,021 Python tests and 206 Node tests on every PR. Requires Rule 7 edge-case tables.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>PRs:</b> #71, #73 | <b>Code:</b> <code>.github/workflows/tests.yml</code></div>
+        </div>
+<div class="status-card" data-cat="works-now" style="background: var(--bg-canvas); border: 1px solid #10b981; border-radius: 8px; padding: 16px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <h4 style="margin: 0; color: #10b981;">Hiring Thread Ingestion</h4>
             <span class="badge" style="background: #10b981; color: #000;">WORKS NOW</span>
@@ -878,54 +944,7 @@
         </div>
 
         <!-- In-Progress Stacked Branch Cards -->
-        <div class="status-card" data-cat="branch-stack" style="background: var(--bg-canvas); border: 1px solid #f59e0b; border-radius: 8px; padding: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h4 style="margin: 0; color: #f59e0b;">Careers Static Web Portal</h4>
-            <span class="badge" style="background: #f59e0b; color: #000;">BRANCH STACK (OPEN)</span>
-          </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 8px 0;">Static site pages for careers job exploration consuming jobs.json. Open PR against main.</p>
-          <div style="font-size: 0.75rem; color: var(--text-muted);"><b>Branch:</b> <code>feat/site-careers</code> | <b>PR:</b> #42 (OPEN)</div>
-        </div>
-
-        <div class="status-card" data-cat="branch-stack" style="background: var(--bg-canvas); border: 1px solid #f59e0b; border-radius: 8px; padding: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h4 style="margin: 0; color: #f59e0b;">Careers Pagefind Search Index</h4>
-            <span class="badge" style="background: #f59e0b; color: #000;">MERGED INTO STACK</span>
-          </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 8px 0;">Isolated Pagefind 1.6.0 index in <code>careers/pagefind/</code>. Merged into feat/site-careers.</p>
-          <div style="font-size: 0.75rem; color: var(--text-muted);"><b>Branch:</b> <code>feat/site-careers</code> | <b>PR:</b> #43 (MERGED to stack)</div>
-        </div>
-
-        <div class="status-card" data-cat="branch-stack" style="background: var(--bg-canvas); border: 1px solid #f59e0b; border-radius: 8px; padding: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h4 style="margin: 0; color: #f59e0b;">Company Detail Page Slice</h4>
-            <span class="badge" style="background: #f59e0b; color: #000;">BRANCH STACK (OPEN)</span>
-          </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 8px 0;">Company-specific job landing page slice. Open PR against feat/site-careers.</p>
-          <div style="font-size: 0.75rem; color: var(--text-muted);"><b>Branch:</b> <code>feat/careers-company</code> | <b>PR:</b> #44 (OPEN to stack)</div>
-        </div>
-
-        <!-- Planned -->
-        <div class="status-card" data-cat="planned" style="background: var(--bg-canvas); border: 1px solid #3b82f6; border-radius: 8px; padding: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h4 style="margin: 0; color: #3b82f6;">Pre-Flight URL Reputation Check</h4>
-            <span class="badge" style="background: #3b82f6; color: #fff;">PLANNED ROADMAP</span>
-          </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 8px 0;">Spike comparing urlscan.io, Google Safe Browsing, and URLhaus to flag malicious job links.</p>
-          <div style="font-size: 0.75rem; color: var(--text-muted);"><b>Issue:</b> #27 (OPEN) | <b>Rule:</b> 4 (no user URL fetching)</div>
-        </div>
-
-        <!-- Historical Experiment -->
-        <div class="status-card" data-cat="experiment" style="background: var(--bg-canvas); border: 1px solid #a855f7; border-radius: 8px; padding: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <h4 style="margin: 0; color: #a855f7;">Goose Autonomous Ticket Worker</h4>
-            <span class="badge" style="background: #a855f7; color: #fff;">HISTORICAL SPIKE</span>
-          </div>
-          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 8px 0;">Automated ticket poller and Goose recipe. Successfully implemented Ticket #5 (PR #9). All other tickets built by developer pair-programming.</p>
-          <div style="font-size: 0.75rem; color: var(--text-muted);"><b>Files:</b> <code>scripts/agent-poll.ps1</code> | <b>PR:</b> #8, #9</div>
-        </div>
-
-      </div>
+        
 
       <!-- Human Decision Points Panel -->
       <div style="margin-top: 32px; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 20px;">
@@ -1484,7 +1503,142 @@
       "No absolute paths"
     ],
     "qodo_pr": "43"
-  }};
+  }    "cli_radar": {
+        "id": "cli_radar",
+        "name": "radar CLI",
+        "category": "CLI Layer",
+        "file": "src/hnradar/radar.py",
+        "prs": [
+            "#59",
+            "#64"
+        ],
+        "summary": "End-to-end command chaining fingerprint, match, showhn, pulse, and draft across candidate depth.",
+        "details": "The <code>hnradar radar USERNAME</code> command automates the entire candidate evaluation pipeline in a single invocation.<br/><br/>\n<b>Key Functionality:</b>\n<ul>\n  <li><b>Sequential Execution:</b> Executes <code>fingerprint</code> &rarr; <code>match</code> &rarr; <code>showhn</code> &rarr; <code>pulse</code> &rarr; <code>draft</code>.</li>\n  <li><b>Depth Lookahead (PR #64):</b> Takes a <code>--depth</code> flag (default: 10) to continue scanning candidate job matches until <code>--limit</code> (default: 3) authentic outreach notes are synthesized, preventing termination if top matches lack Show HN posts.</li>\n  <li><b>Step Instrumentation:</b> <code>src/hnradar/steps.py</code> tracks latency for every phase.</li>\n  <li><b>Failure Halting:</b> If any step encounters a fatal error, halts the pipeline immediately (Rules 6 & 10) with status <code>failed</code>.</li>\n</ul>",
+        "rules": [
+            "Rule 1",
+            "Rule 6",
+            "Rule 9",
+            "Rule 10"
+        ]
+    },
+    "browser_engine": {
+        "id": "browser_engine",
+        "name": "Browser Fit Engine",
+        "category": "Client / Web Portal",
+        "file": "site/hn-jobs/hn-fit.js",
+        "prs": [
+            "#65",
+            "#66",
+            "#67"
+        ],
+        "summary": "Zero-dependency in-browser port of developer fingerprinting and deterministic matching.",
+        "details": "A 100% pure JavaScript implementation of the core matching logic that executes inside the user's web browser.<br/><br/>\n<b>Key Functionality:</b>\n<ul>\n  <li><b>Python Reference Parity:</b> Generated and verified against Python via <code>tests/fixtures/fit_golden.json</code> (5,798 lines of test cases).</li>\n  <li><b>GitHub API Client (hn-github.js):</b> Client-side repo pagination enforcing a 2,000-repo hard cap (Rule S3).</li>\n  <li><b>Secure DOM Rendering:</b> Uses <code>textContent</code> / <code>createTextNode</code> exclusively (Site Rule S1); never <code>innerHTML</code>.</li>\n  <li><b>Offline / Zero-Backend:</b> Candidate data never leaves the client browser.</li>\n</ul>",
+        "rules": [
+            "Rule S1",
+            "Rule S3",
+            "Rule S6"
+        ]
+    },
+    "browser_draft": {
+        "id": "browser_draft",
+        "name": "Browser Outreach & Gemini Nano",
+        "category": "Client / Web Portal",
+        "file": "site/hn-jobs/hn-draft.js",
+        "prs": [
+            "#75"
+        ],
+        "summary": "Template-first 5-line outreach generator with optional on-device Chrome Gemini Nano AI.",
+        "details": "Synthesizes the authentic 5-line outreach note entirely in the browser.<br/><br/>\n<b>Key Functionality:</b>\n<ul>\n  <li><b>Template-First (Default):</b> Generates deterministic 5-line note instantly from verified facts with zero AI hallucinations.</li>\n  <li><b>Chrome Prompt API (hn-ai.js):</b> Optionally leverages Chrome's built-in on-device <code>window.ai.languageModel</code> (Gemini Nano) to reword Line 2.</li>\n  <li><b>Strict checkClaim() Gate:</b> Reworded sentence must start with 'A Show HN that links to', cite held comment IDs, contain no invented numbers/links, and contain &le; 2 extra words.</li>\n  <li><b>Resilient Fallback:</b> Retries once on rejection, then falls back safely to the template note.</li>\n</ul>",
+        "rules": [
+            "Rule 1",
+            "Rule 9",
+            "Rule S1",
+            "Rule S6"
+        ]
+    },
+    "signals_pipeline": {
+        "id": "signals_pipeline",
+        "name": "Consolidated Signals Data",
+        "category": "Data & Storage",
+        "file": "site/hn-jobs/signals.json",
+        "prs": [
+            "#67"
+        ],
+        "summary": "Consolidated public JSON file bundling jobs, Show HN stories, and pulse sentiment clusters.",
+        "details": "Built by <code>site/tools/build_signals_data.py</code> to consolidate all public data into a single client-loadable artifact.<br/><br/>\n<b>Key Functionality:</b>\n<ul>\n  <li><b>Zero-Backend Lookups:</b> Browser loads one static JSON bundle to resolve Show HN stories, pulse sentiment, and cited comment IDs instantly.</li>\n  <li><b>Truncated Evidence:</b> Comments pre-truncated to 400 characters with ellipsis to preserve browser memory.</li>\n</ul>",
+        "rules": [
+            "Rule 1",
+            "Rule 9",
+            "Rule S2"
+        ]
+    },
+    "hn_jobs_portal": {
+        "id": "hn_jobs_portal",
+        "name": "/hn-jobs/ Product Portal",
+        "category": "Client / Web Portal",
+        "file": "site/hn-jobs/",
+        "prs": [
+            "#42",
+            "#82",
+            "#83"
+        ],
+        "summary": "Static product web portal hosting Job Explorer, Insights, Companies, and Check yours.",
+        "details": "A comprehensive static web application deployed to GitHub Pages.<br/><br/>\n<b>Key Functionality:</b>\n<ul>\n  <li><b>Product Layout:</b> Shared 960px container, design tokens (<code>--rw-*</code>), and fixed post-run action bar with resize observer (PR #82).</li>\n  <li><b>Pagefind Search:</b> Isolated full-text search indexing 228+ jobs (PR #43).</li>\n  <li><b>Redirect Shims:</b> Backward-compatible redirects from old <code>/careers/</code> URLs preserving search query parameters (PR #83).</li>\n</ul>",
+        "rules": [
+            "Rule S1",
+            "Rule S2",
+            "Rule S4"
+        ]
+    },
+    "work_mode_engine": {
+        "id": "work_mode_engine",
+        "name": "Work Mode Taxonomy",
+        "category": "Matching & Filtering",
+        "file": "src/hnradar/parse.py",
+        "prs": [
+            "#89",
+            "#90",
+            "#91"
+        ],
+        "summary": "Tri-modal work classification ('remote', 'hybrid', 'onsite') with match reason annotation.",
+        "details": "Expands work classification beyond binary remote.<br/><br/>\n<b>Key Functionality:</b>\n<ul>\n  <li><b>Header Parsing:</b> Identifies hybrid and onsite mentions in addition to remote (PR #89).</li>\n  <li><b>Match Propagation:</b> Propagates <code>work_mode</code> into <code>MatchJob</code> and browser fit engine, annotating <code>(the post says hybrid)</code> (PR #91).</li>\n  <li><b>Full Dataset Migration:</b> Migrated all 228 records in <code>data/jobs.json</code> (PR #90).</li>\n</ul>",
+        "rules": [
+            "Rule 1",
+            "Rule 7"
+        ]
+    },
+    "ci_workflow": {
+        "id": "ci_workflow",
+        "name": "GitHub Actions CI",
+        "category": "Continuous Integration",
+        "file": ".github/workflows/tests.yml",
+        "prs": [
+            "#71",
+            "#73"
+        ],
+        "summary": "Automated test runner executing 1,021 Python tests and 206 Node browser tests on every PR.",
+        "details": "Enforces strict continuous integration on clean Ubuntu runners.<br/><br/>\n<b>Key Functionality:</b>\n<ul>\n  <li><b>Python Suite:</b> <code>uv run pytest -q</code> across unit, integration, and CLI tests.</li>\n  <li><b>Node.js Suite:</b> <code>node --test</code> across browser client test suite.</li>\n  <li><b>Rule 7 Verification:</b> Requires Rule 7 edge-case table in PR descriptions (PR #73, Checklist Item 10).</li>\n</ul>",
+        "rules": [
+            "Rule 6",
+            "Rule 7",
+            "Rule 10"
+        ]
+    },
+    "analytics_masked": {
+        "id": "analytics_masked",
+        "name": "Masked Privacy Analytics",
+        "category": "Security & Sanitization",
+        "file": "includes/analytics.js",
+        "prs": [
+            "#81"
+        ],
+        "summary": "Privacy-preserving Microsoft Clarity analytics with field masking (Site Rule S2).",
+        "details": "Integrates user behavior tracking while maintaining strict candidate privacy.<br/><br/>\n<b>Key Functionality:</b>\n<ul>\n  <li><b>Field Masking:</b> Enforces <code>data-clarity-mask='true'</code> on all form inputs, search fields, usernames, and generated outreach notes (PR #81).</li>\n  <li><b>Automated Verification:</b> <code>tests/test_site_pages.py</code> verifies every user-facing input carries the mask attribute.</li>\n</ul>",
+        "rules": [
+            "Rule S2"
+        ]
+    },
+  };
     const prDetailsData = {
   "1": {
     "title": "feat: add hnradar fetch-hiring command",
@@ -1642,6 +1796,162 @@
     "diagram": "graph TD\n  A[\"CLI commands\"] --> B[\"Fetch HN JSON\"] --> C{\"Valid response?\"}\n  C -- \"yes\" --> D[\"Write cache\"] --> E{\"Write fails?\"}\n  C -- \"no\" --> H[\"Raise error\"]\n  E -- \"yes\" --> F[\"Warn once\"] --> G[\"Return data\"]\n  E -- \"no\" --> G",
     "note": "Resilient cache writing: an unwritable or permission-denied cache directory emits a single safe warning to stderr and returns the fetched data instead of crashing the CLI command."
   }
+  "42": {
+      "title": "feat: HN Radar careers site pages (#23)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobsData[(\"data/jobs.json\")] --> BuildScript[\"build_careers_pages.py\"]\n  BuildScript --> IndexHTML[\"site/hn-jobs/index.html<br/>Filterable Job Explorer\"]\n  BuildScript --> InsightsHTML[\"site/hn-jobs/insights.html<br/>Hiring Trends & Tech Stack Stats\"]\n  BuildScript --> JourneyHTML[\"site/hn-jobs/journey.html<br/>Architecture & Methodology\"]",
+      "note": "Introduced the static job portal (originally site/careers/, renamed to site/hn-jobs/ in PR #83). Generates client-side filterable job explorer, hiring trends insights, and technical journey pages."
+  },
+  "44": {
+      "title": "feat: company page, first slice (#41)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobsData[(\"data/jobs.json\")] --> BuildCompany[\"build_company_pages.py\"]\n  ShowHNData[(\"data/showhn/*.json\")] --> BuildCompany\n  PulseData[(\"data/pulse/*.json\")] --> BuildCompany\n  BuildCompany --> CompanyHTML[\"site/hn-jobs/company.html<br/>Deep Dive with Sentiment & Show HN\"]",
+      "note": "Created company-specific detail pages (company.html) showing hiring history, Show HN stories, and pulse comment sentiment clusters (pros, bugs, asks). Merged into main via PR #42."
+  },
+  "59": {
+      "title": "feat: hnradar radar command and Check yours page (#15)",
+      "merged": true,
+      "diagram": "flowchart TD\n  User([Developer]) --> RadarCLI[\"hnradar radar USERNAME\"]\n  RadarCLI --> StepRunner[\"src/hnradar/steps.py<br/>Times each step: fingerprint -> match -> showhn -> pulse -> draft\"]\n  StepRunner --> FailureRule{\"Step Failed?<br/>(Rule 6 & Rule 10)\"}\n  FailureRule -->|Yes| Halt[\"Halt pipeline<br/>Status: failed (never half-finished)\"]\n  FailureRule -->|No| OutputTable[\"Output formatted table with ranks, scores, Show HN stories, and notes\"]\n  RadarCLI --> WebLanding[\"site/hn-jobs/check.html<br/>Interactive browser-based evaluation\"]",
+      "note": "Introduced the unified hnradar radar USERNAME command chaining all five core subsystems with step timing and failure-halting safety (Rules 6 & 10). Added initial Check yours browser UI."
+  },
+  "60": {
+      "title": "data: refresh jobs.json for November 2026 (#54)",
+      "merged": true,
+      "diagram": "flowchart LR\n  HNAlgolia[\"HN Algolia Thread API\"] --> FetchScript[\"uv run hnradar fetch-hiring\"]\n  FetchScript --> StripCandidates[\"Candidate Filter (PR #46)<br/>Discard self-pitch comments\"]\n  StripCandidates --> JobsFile[(\"data/jobs.json<br/>November 2026 thread: 233 jobs\")]",
+      "note": "Ingested live November 2026 Hacker News hiring thread, yielding 233 clean job listings. Surfaced subtle parser boundary edge cases."
+  },
+  "62": {
+      "title": "fix: parser gaps found on the data refresh (#61)",
+      "merged": true,
+      "diagram": "flowchart TD\n  PostComment[\"Job Comment Text\"] --> HeaderParser[\"parse.py\"]\n  HeaderParser --> RemoteCheck{\"Contains 'not remote' or<br/>'no remote' negation?\"}\n  RemoteCheck -->|Yes| SetRemoteFalse[\"remote = False<br/>(Verb & preposition guard)\"]\n  RemoteCheck -->|No| CheckRemote[\"Evaluate standard remote patterns\"]\n  HeaderParser --> TitleGuard[\"Title-boundary detector prevents glued titles\"]",
+      "note": "Hardened parser against non-remote negations ('not remote', 'no remote') with strict verb/preposition guards and prevented glued title boundaries."
+  },
+  "64": {
+      "title": "feat: radar looks past the top matches for a draft (#55)",
+      "merged": true,
+      "diagram": "flowchart TD\n  MatchResults[\"Top Matched Jobs\"] --> DepthScan[\"--depth Option (Default: 10)\"]\n  DepthScan --> Loop{\"For each candidate in depth\"}\n  Loop --> CheckStory[\"Check Show HN & Pulse\"]\n  CheckStory --> HasSignal{\"Has valid Show HN bug?\"}\n  HasSignal -->|Yes| WriteDraft[\"Synthesize 5-line draft\"]\n  HasSignal -->|No| NextCandidate[\"Try next candidate in ranking\"]\n  WriteDraft --> LimitCheck{\"Limit drafts reached?\"}\n  LimitCheck -->|No| Loop\n  LimitCheck -->|Yes| Complete[\"Return successful radar report\"]",
+      "note": "Added --depth flag to hnradar radar. Scans down into candidate job rankings up to depth limit (default: 10) to locate companies with authentic Show HN bugs for draft synthesis."
+  },
+  "65": {
+      "title": "feat: site rules and a JS port of fingerprint and match, tested against Python (#56)",
+      "merged": true,
+      "diagram": "flowchart LR\n  subgraph PythonReference[\"Python Reference Implementation\"]\n    PyFP[\"src/hnradar/fingerprint.py\"]\n    PyMatch[\"src/hnradar/match.py\"]\n    MakeGolden[\"site/tools/make_fit_golden.py\"]\n    GoldenJSON[(\"tests/fixtures/fit_golden.json<br/>5,798 lines of test cases\")]\n  end\n  subgraph JSClient[\"Zero-Dependency Client Port\"]\n    JSFit[\"site/hn-jobs/hn-fit.js\"]\n    NodeTest[\"node --test site/tests/hn-fit.test.js\"]\n  end\n  PyFP --> MakeGolden\n  PyMatch --> MakeGolden\n  MakeGolden --> GoldenJSON\n  GoldenJSON --> NodeTest\n  JSFit --> NodeTest",
+      "note": "Codified Site Rules S1-S8 in AGENTS.md. Built site/hn-jobs/hn-fit.js, a zero-dependency JS port of fingerprinting and matching validated against Python via a 5,798-line golden test fixture."
+  },
+  "66": {
+      "title": "feat: Check yours finds matches from a GitHub username, in the browser (#56)",
+      "merged": true,
+      "diagram": "flowchart TD\n  UserInput[\"User Enters GitHub Username\"] --> HNGitHub[\"site/hn-jobs/hn-github.js\"]\n  HNGitHub --> CapCheck{\"Repo Count >= 2000?\"}\n  CapCheck -->|Yes| CapError[\"Fail loudly: '2000 or more repos' (Rule S3)\"]\n  CapCheck -->|No| FetchAll[\"Fetch all pages via public GitHub API\"]\n  FetchAll --> ClientFit[\"hn-fit.js: Generate Profile & Compute Matches\"]\n  ClientFit --> DOMRender[\"Render results in check.html via textContent (Rule S1)\"]",
+      "note": "Built hn-github.js for client-side GitHub pagination with 2000-repo cap, rate-limit warnings, timeout handling, and secure DOM rendering using textContent (Rule S1)."
+  },
+  "67": {
+      "title": "feat: Show HN and what users said in the browser match, from one public file (#56)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobsData[(\"data/jobs.json\")] --> BuildScript[\"site/tools/build_signals_data.py\"]\n  ShowHNData[(\"data/showhn/*.json\")] --> BuildScript\n  PulseData[(\"data/pulse/*.json\")] --> BuildScript\n  BuildScript --> SignalsFile[(\"site/hn-jobs/signals.json<br/>One consolidated public file\")]\n  SignalsFile --> BrowserFetch[\"Browser fetch() on check.html\"]\n  BrowserFetch --> ClientSignals[\"hn-fit.js: Instant Show HN & bug lookup\"]",
+      "note": "Consolidated job listings, Show HN stories, and pulse comment sentiment into signals.json, allowing browser clients to perform zero-backend lookups."
+  },
+  "69": {
+      "title": "fix: write the sanitizer's invisible characters as escapes, list licences (#68)",
+      "merged": true,
+      "diagram": "flowchart LR\n  RawInput[\"Untrusted Text\"] --> Sanitizer[\"src/hnradar/sanitize.py\"]\n  Sanitizer --> Escaper[\"Write invisible control chars as \\\\x00-\\\\x1F hex escapes\"]\n  Escaper --> CleanOutput[\"Safe text output\"]\n  LockFile[\"uv.lock\"] --> LicCheck[\"tests/test_readme_licences.py\"]\n  LicCheck --> ReadmeDoc[\"README.md third-party licenses table\"]",
+      "note": "Security hardening: converts invisible ASCII control characters to hex escapes. Added third-party license audit table in README.md."
+  },
+  "71": {
+      "title": "ci: run the Python and site JavaScript tests on every pull request (#70)",
+      "merged": true,
+      "diagram": "flowchart TD\n  GitHubPush[\"PR or Push to main\"] --> CIWorkflow[\".github/workflows/tests.yml\"]\n  CIWorkflow --> Job1[\"Job: Python Tests<br/>uv run pytest -q (1,021 tests)\"]\n  CIWorkflow --> Job2[\"Job: Site JavaScript Tests<br/>node --test (206 tests)\"]\n  Job1 --> Result{\"Both Pass?\"}\n  Job2 --> Result\n  Result -->|Yes| GreenCI[\"Green Checkmark\"]\n  Result -->|No| RedCI[\"Block Merge\"]",
+      "note": "Added GitHub Actions CI workflow (.github/workflows/tests.yml) executing 1,021 pytest unit tests and 206 Node.js browser tests on every PR."
+  },
+  "73": {
+      "title": "docs: the PR description shows a rule 7 table (checklist item 10, #72)",
+      "merged": true,
+      "diagram": "flowchart TD\n  PRAuthor[\"PR Author\"] --> AGENTS[\"AGENTS.md Checklist Item 10\"]\n  AGENTS --> ReqRule7[\"Requirement: PR description must contain Rule 7 edge-case table\"]\n  ReqRule7 --> QualityGate[\"Qodo & Human Review Gate verifies edge-case tests\"]",
+      "note": "Updated AGENTS.md pre-review checklist (Item 10) requiring an explicit Rule 7 edge-case testing table in all PR descriptions."
+  },
+  "75": {
+      "title": "feat: Write a note in the browser, template first, built-in AI optional; Check yours redesigned (#57)",
+      "merged": true,
+      "diagram": "flowchart TD\n  CandidateSelected[\"Selected Company & Cited Bug\"] --> NoteEngine[\"site/hn-jobs/hn-draft.js\"]\n  NoteEngine --> Choice{\"Generation Mode\"}\n  Choice -->|Default| TemplateMode[\"templateDraft()<br/>Deterministic 5-line synthesis\"]\n  Choice -->|Optional Built-in AI| ChromeNano[\"Chrome Prompt API (window.ai.languageModel)<br/>hn-ai.js: Rewords Line 2 only\"]\n  ChromeNano --> ValidateSentence[\"checkClaim()<br/>\u2022 Starts with 'A Show HN that links to'<br/>\u2022 Cites held comments only<br/>\u2022 No hallucinated numbers or links<br/>\u2022 Max 2 extra words\"]\n  ValidateSentence -->|Valid| Combine[\"claimDraft(): Inject into 5-line note\"]\n  ValidateSentence -->|Invalid| Retry{\"Attempt < 2?\"}\n  Retry -->|Yes| ChromeNano\n  Retry -->|No| Fallback[\"Fallback safely to templateDraft()\"]\n  TemplateMode --> CheckDraft[\"checkDraft(): Final 5-line rules & citation check\"]\n  Combine --> CheckDraft\n  CheckDraft --> RenderNote[\"Render note in check.html with citation links\"]",
+      "note": "Browser-based 5-line outreach note drafting (hn-draft.js & hn-ai.js). Default deterministic template with optional Chrome on-device Gemini Nano rewording Line 2 under strict checkClaim() validation."
+  },
+  "79": {
+      "title": "fix: Sourcer and EM are role words; measured the role and remote gaps (#63)",
+      "merged": true,
+      "diagram": "flowchart LR\n  JobHeader[\"Job Post Header\"] --> HeaderRegex[\"parse.py header regex\"]\n  HeaderRegex --> DetectWords[\"Add 'sourcer' ('Talent Sourcer') &<br/>'EM' ('Engineering Manager')\"]\n  DetectWords --> RoleAssigned[\"Role correctly parsed\"]",
+      "note": "Expanded header parsing regex to identify 'Sourcer' and 'EM' as valid roles; measured remote vs hybrid distribution in thread."
+  },
+  "80": {
+      "title": "data: refresh jobs.json (November thread, 229 jobs)",
+      "merged": true,
+      "diagram": "flowchart TD\n  HiringThread[\"November 2026 Thread\"] --> FetchRun[\"fetch-hiring with updated role words\"]\n  FetchRun --> VerifySkill[\".claude/skills/verify-jobs-parse/\"]\n  VerifySkill --> PassCheck{\"All must-keep IDs retained?\"}\n  PassCheck -->|Yes| CommitJobs[(\"data/jobs.json refreshed: 229 jobs\")]",
+      "note": "Refreshed jobs.json for November thread (229 jobs), verified against parser benchmarks with verify-jobs-parse skill."
+  },
+  "81": {
+      "title": "feat: analytics on every careers page, with typed fields and results masked",
+      "merged": true,
+      "diagram": "flowchart TD\n  UserInteraction[\"User interacts with /hn-jobs/\"] --> ClarityScript[\"includes/analytics.js<br/>Microsoft Clarity\"]\n  ClarityScript --> MaskAttribute{\"Element has data-clarity-mask='true'?\"}\n  MaskAttribute -->|Yes: Input, query, result, note| MaskData[\"Mask typed text, usernames & results\"]\n  MaskAttribute -->|No: Button click, scroll| TrackData[\"Record anonymous interaction\"]\n  MaskData --> ComplianceCheck[\"tests/test_site_pages.py (Site Rule S2)\"]",
+      "note": "Integrated privacy-preserving Microsoft Clarity analytics across portal. Enforces Site Rule S2: data-clarity-mask='true' on all inputs and results."
+  },
+  "82": {
+      "title": "feat: product-style look for every careers page (part of #74)",
+      "merged": true,
+      "diagram": "flowchart TD\n  PageLoad[\"Load any /hn-jobs/ page\"] --> LayoutEngine[\"960px Product Layout Container\"]\n  LayoutEngine --> ResponsiveBar[\"Fixed post-run action bar with resize observer\"]\n  LayoutEngine --> DesignTokens[\"Shared --rw-* CSS custom properties\"]\n  LayoutEngine --> TabNav[\"Cohesive navigation across Jobs, Insights, Companies, Check\"]",
+      "note": "Product layout redesign: unified 960px grid, responsive fixed action bar with resize observers, shared design tokens, and accessibility enhancements."
+  },
+  "83": {
+      "title": "feat: rename the section from /careers/ to /hn-jobs/, with redirect pages",
+      "merged": true,
+      "diagram": "flowchart LR\n  OldPath[\"Visitor requests /careers/*.html\"] --> RedirectShim[\"site/redirects/careers/*.html\"]\n  RedirectShim --> MetaRefresh[\"<meta http-equiv='refresh'>\"]\n  RedirectShim --> CanonicalLink[\"<link rel='canonical' href='/hn-jobs/*'>\"]\n  RedirectShim --> QueryPreserve[\"Preserve URL search parameters via JS\"]\n  QueryPreserve --> NewPath[\"New Canonical Path: /hn-jobs/*.html\"]",
+      "note": "Renamed section from /careers/ to /hn-jobs/. Added static redirect stubs preserving search queries and canonical link headers."
+  },
+  "84": {
+      "title": "fix: the parser no longer puts a title, a note or a place where the company goes, and reads a role written in a sentence (#77, #78)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobPost[\"Raw Job Posting\"] --> Parser[\"parse.py\"]\n  Parser --> CompanyDisambig{\"Is company name a job title, note, or location?\"}\n  CompanyDisambig -->|Yes| MarkUnknown[\"Discard false company name\"]\n  CompanyDisambig -->|No| KeepCompany[\"Retain verified company name\"]\n  Parser --> ProseExtractor[\"Sentence-based role extractor ('Acme is hiring engineers')\"]",
+      "note": "Eliminated parser bugs where titles/locations filled company names. Added prose sentence role extraction."
+  },
+  "85": {
+      "title": "fix: the Show HN lookup treats a company called Unknown as no company",
+      "merged": true,
+      "diagram": "flowchart TD\n  CompanyQuery[\"Company Name for Show HN\"] --> UnknownCheck{\"Is company named 'Unknown'?\"}\n  UnknownCheck -->|Yes| SkipLookup[\"Skip Show HN search (treat as no company)\"]\n  UnknownCheck -->|No| AlgoliaSearch[\"Query Algolia HN API\"]\n  SkipLookup --> CleanCache[\"Purge orphaned data/showhn/ files\"]",
+      "note": "Prevents querying Show HN for 'Unknown' company, avoiding false story matches. Dropped stale cache files."
+  },
+  "86": {
+      "title": "data: rebuild jobs.json for the November thread with the parser fixes (#77, #78)",
+      "merged": true,
+      "diagram": "flowchart LR\n  NovThread[\"November Thread Data\"] --> RebuildScript[\"Parser with PR #84 / #85 fixes\"]\n  RebuildScript --> CleanJSON[(\"data/jobs.json: 228 verified jobs\")]",
+      "note": "Rebuilt jobs.json with PR #84/#85 fixes, producing 228 cleanly parsed job listings."
+  },
+  "87": {
+      "title": "fix: a company named after a title is used, and the company page says a post with no company has no Show HN lookup",
+      "merged": true,
+      "diagram": "flowchart TD\n  TitleLine[\"Title Line in Post\"] --> PostLines[\"Lines 2 through 4 following title\"]\n  PostLines --> CompanySearch{\"Contains valid company name pattern?<br/>(Excludes generic nouns & roles)\"}\n  CompanySearch -->|Found within 3 lines| UseCompany[\"Assign company name\"]\n  CompanySearch -->|NotFound| NoCompany[\"Mark post as having no company\"]",
+      "note": "Multi-line fallback parser checks lines 2-4 following a title for legitimate company names while rejecting generic nouns and role terms."
+  },
+  "88": {
+      "title": "data: the Kaveronix post gets its company name",
+      "merged": true,
+      "diagram": "flowchart LR\n  Post50344339[\"Post 50344339\"] --> UpdateField[\"Update company from 'Unknown' to 'Kaveronix'\"]\n  UpdateField --> TargetData[(\"data/jobs.json\")]",
+      "note": "Data correction for Post 50344339 setting company name to Kaveronix using PR #87 parser."
+  },
+  "89": {
+      "title": "feat: work_mode, a hybrid value next to the remote field (#76)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobPost[\"Job Post Text\"] --> WorkModeClassifier[\"parse.py: detect_work_mode()\"]\n  WorkModeClassifier --> ModeResult{\"Work Mode\"}\n  ModeResult -->|Remote mentions| ModeRemote[\"work_mode = 'remote'\"]\n  ModeResult -->|Hybrid mentions| ModeHybrid[\"work_mode = 'hybrid'\"]\n  ModeResult -->|Onsite mentions| ModeOnsite[\"work_mode = 'onsite'\"]\n  ModeResult -->|No mention| ModeNull[\"work_mode = null\"]\n  ModeHybrid --> MatchReason[\"Match reason annotates: '(the post says hybrid)'\"]",
+      "note": "Introduced work_mode taxonomy ('remote', 'hybrid', 'onsite'). Annotates match reasons without altering remote bonus logic."
+  },
+  "90": {
+      "title": "data: jobs.json gets work_mode for every record (#76)",
+      "merged": true,
+      "diagram": "flowchart LR\n  MigrationScript[\"Rebuild jobs with work_mode\"] --> JobsMigration[(\"data/jobs.json: Rebuilt 228 records with work_mode\")]",
+      "note": "Migrated all 228 records in data/jobs.json with work_mode values."
+  },
+  "91": {
+      "title": "fix: the match keeps the work mode of its job (PR 90 finding)",
+      "merged": true,
+      "diagram": "flowchart TD\n  JobRecord[\"Job Record with work_mode\"] --> MatchEngine[\"match.py / MatchJob\"]\n  MatchEngine --> TransferField[\"Propagate work_mode into MatchJob\"]\n  TransferField --> TableFormat[\"CLI Table: displays 'hybrid' instead of '? '\"]\n  TransferField --> JSONOutput[\"CLI --json output: preserves work_mode\"]\n  TransferField --> JSClientParity[\"site/hn-jobs/hn-fit.js: identical work_mode display\"]",
+      "note": "Transfers work_mode through MatchJob to prevent hybrid jobs showing as '?' in CLI table and dropping from --json."
+  },
 };
 
     mermaid.initialize({
@@ -1682,6 +1992,17 @@
     "id": "dd-6",
     "title": "6. Human-Led Pair Programming & Qodo Review Gate Lifecycle",
     "diagram": "stateDiagram-v2\n    [*] --> IssueScoping: Human developer authors GitHub issue with acceptance criteria\n    \n    state EngineeringWorkflow {\n        [*] --> Implementation: Developer (Sham) pairs with Claude Sonnet\n        Implementation --> TestsAndChecks: Minimal clean diff + edge-case tests\n        TestsAndChecks --> LocalVerify: uv run pytest -q\n        LocalVerify --> RealDataCheck: verify-jobs-parse skill check (PR #48)\n        RealDataCheck --> PushBranch: git commit & git push origin feat/...\n        PushBranch --> OpenPR: gh pr create with checklist\n    }\n\n    state HistoricalGooseExperiment {\n        Issue5: Ticket #5 (fetch-hiring --json)\n        GooseRun: Goose ticket-worker recipe (PR #9 only)\n        Issue5 --> GooseRun\n    }\n\n    OpenPR --> QodoReview: GitHub webhook activates qodo-code-review[bot]\n    \n    state QodoReviewGate {\n        [*] --> GenerateDiagrams: Synthesize Mermaid architecture delta\n        GenerateDiagrams --> ClassifyFindings: Categorize into High, Medium, Low\n        ClassifyFindings --> ApplyReviewStandards: Evaluate against AGENTS.md rules (Rules 9, 10)\n    }\n\n    QodoReviewGate --> DeveloperTriage: Human reviews Qodo findings\n    \n    state RemediationLoop {\n        DeveloperTriage --> FixRequired: High / Medium findings need resolution\n        FixRequired --> Round1Commit: Write tests and push review remediation commit\n        Round1Commit --> QodoReviewGate: Re-review updated diff\n        DeveloperTriage --> GatePassed: All findings resolved or verified safe\n    }\n\n    GatePassed --> HumanSignoff: Maintainer verifies final clean diff\n    HumanSignoff --> MergedMain: Merged to main (or stacked branch for careers)\n    MergedMain --> [*]"
+  }
+,
+  {
+    "id": "dd-7",
+    "title": "7. Browser-Side Zero-Backend Matching & On-Device Gemini Nano Flow",
+    "diagram": `sequenceDiagram\n  autonumber\n  actor User as Candidate Developer\n  participant Browser as Browser Client (site/hn-jobs/)\n  participant GitHub as GitHub Public API\n  participant StaticData as Static Files (signals.json / jobs.json)\n  participant Nano as Chrome On-Device Gemini Nano (window.ai)\n\n  User->>Browser: Enters GitHub username\n  Browser->>GitHub: GET api.github.com/users/{user}/repos (capped at 2000)\n  GitHub-->>Browser: Public repos JSON\n  Browser->>Browser: hn-fit.js computes profile (languages, topics, notable repos)\n  Browser->>StaticData: Fetch jobs.json and signals.json\n  StaticData-->>Browser: Public jobs and precomputed Show HN signals\n  Browser->>Browser: hn-fit.js computes deterministic fit scores\n  Browser-->>User: Renders ranked matches + fit reasons\n\n  opt Generate Outreach Note\n    User->>Browser: Clicks \"Write note\"\n    alt Template-First (Default)\n      Browser->>Browser: hn-draft.js synthesizes 5-line note from facts\n    else Built-in Browser AI (Optional)\n      Browser->>Nano: prompt(CLAIM_PROMPT with bug and comments)\n      Nano-->>Browser: JSON {\"text\": \"...\", \"comment_ids\": [...]}\n      Browser->>Browser: checkClaim() validates sentence and comment citations\n    end\n    Browser->>Browser: checkDraft() validates 5-line rules & citations\n    Browser-->>User: Displays verified 5-line outreach note (Copy button)\n  end`
+  },
+  {
+    "id": "dd-8",
+    "title": "8. End-to-End radar CLI Orchestration & Candidate Depth Search Pipeline",
+    "diagram": `flowchart TD\n  subgraph RadarPipeline[\"hnradar radar USERNAME (--depth N --limit L)\"]\n    Start([CLI Invocation]) --> Step1[Step 1: fingerprint<br/>Fetch GitHub profile]\n    Step1 --> Step2[Step 2: match<br/>Score jobs against profile]\n    Step2 --> Step3{Candidate Loop<br/>up to --depth matches}\n    \n    Step3 -->|Next Match| EvalStory[Step 3: showhn<br/>Search domain-restricted Show HN story]\n    EvalStory --> StoryCheck{Story Found?}\n    StoryCheck -->|No| SkipCompany[Record 'no_show_hn'<br/>Continue loop] --> Step3\n    \n    StoryCheck -->|Yes| EvalPulse[Step 4: pulse<br/>Cluster comments into pros, bugs, asks]\n    EvalPulse --> SignalCheck{Bug Cited?}\n    SignalCheck -->|No| SkipPulse[Record 'not_enough_signal'<br/>Continue loop] --> Step3\n    \n    SignalCheck -->|Yes| EvalDraft[Step 5: draft<br/>Synthesize 5-line outreach note]\n    EvalDraft --> DraftCheck{Draft Valid?}\n    DraftCheck -->|No| SkipDraft[Record 'no_draft'<br/>Continue loop] --> Step3\n    \n    DraftCheck -->|Yes| CollectDraft[Add to results list]\n    CollectDraft --> LimitCheck{Limit reached?<br/>count == --limit}\n    LimitCheck -->|No| Step3\n    LimitCheck -->|Yes| OutputResults[Output Summary Table & Timing Metrics]\n    Step3 -->|Depth Exhausted| OutputResults\n  end`
   }
 ];
     let currentMermaidIdx = 0;

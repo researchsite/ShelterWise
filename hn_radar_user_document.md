@@ -102,6 +102,7 @@ HN Radar provides **6 core CLI commands**:
 | `hnradar showhn` | Company product context | URL-restricted search (#33), Platform domain risk flagging (#50) |
 | `hnradar pulse` | AI sentiment clustering | Length-sorted comments, Pydantic schema validation (#49) |
 | `hnradar draft` | **Writes cited outreach note** | **Top 10 evaluation, 5-line strict note, cited bugs & repos (#51)** |
+| `hnradar radar` | **Full end-to-end orchestration** | **Chains fingerprint → match → showhn → pulse → draft across candidate depth (#59, #64)** |
 
 ---
 
@@ -179,6 +180,13 @@ uv run hnradar match USERNAME [OPTIONS]
 - `--jobs PATH`: Path to jobs file (defaults to `data/jobs.json`).
 - `--profiles-dir PATH`: Directory containing profiles (defaults to `data/profiles/`).
 - `--json`: Output matches in structured JSON format.
+
+#### Work Mode Taxonomy (PR #89, #90, #91):
+In addition to binary remote detection, HN Radar classifies listings into three distinct work modes:
+- `remote`: Full remote positions. Receives the +5 remote match bonus when a tech match exists.
+- `hybrid`: Hybrid positions. The match engine annotates the match reason with `(the post says hybrid)` without altering remote bonus calculations.
+- `onsite`: Office-bound positions.
+- `null`: No location/remote policy mentioned in post header.
 
 #### Deterministic Scoring Model:
 - **Returns Top 3 Matches:** `hnradar match` computes deterministic match scores for all active jobs and returns strictly the **Top 3** highest-scoring opportunities (`TOP_MATCHES = 3` in `src/hnradar/match.py`). If fewer than 3 qualify, it prints only the qualifying jobs (never filler results).
@@ -308,6 +316,68 @@ Show HN: https://news.ycombinator.com/item?id=38910245 (links to acmecloud.com)
 
 ---
 
+
+---
+
+### 4.7. `hnradar radar` (NEW — PR #59, #64)
+
+Automates the entire developer intelligence pipeline in a single command. It fingerprints your GitHub account, matches current openings, searches for domain-restricted Show HN posts, clusters community comments, and drafts cited 5-line outreach notes.
+
+```bash
+uv run hnradar radar USERNAME [OPTIONS]
+```
+
+#### Depth-Aware Candidate Search:
+Earlier versions only evaluated the top 3 matches for Show HN posts. If those 3 companies lacked Show HN submissions, the pipeline stopped. The `--depth` flag (PR #64) allows the radar pipeline to look past the top matches down through the rankings until `--limit` (default: 3) authentic outreach notes are synthesized:
+
+```
+Candidate Rankings (by Fit Score):
+1. Company A (Score 88) ─── No Show HN ────────────► Recorded 'no_show_hn'
+2. Company B (Score 84) ─── Show HN Found ─────────► Pulse: No Bugs Found
+3. Company C (Score 79) ─── Show HN Found + Bug ───► ✅ DRAFT #1 Generated
+4. Company D (Score 75) ─── No Show HN ────────────► Recorded 'no_show_hn'
+5. Company E (Score 72) ─── Show HN Found + Bug ───► ✅ DRAFT #2 Generated
+... Continues scanning up to --depth (default 10) ...
+```
+
+#### Arguments & Options:
+- `USERNAME`: GitHub username (required).
+- `--depth INTEGER`: Maximum number of top-scoring jobs to scan for valid Show HN bugs (default: `10`).
+- `--limit INTEGER`: Maximum number of outreach drafts to generate (default: `3`).
+- `--jobs PATH`: Path to hiring thread jobs file (defaults to `data/jobs.json`).
+- `--profiles-dir PATH`: Directory storing profile JSONs (defaults to `data/profiles`).
+- `--model MODEL`: Ollama model tag for pulse & draft (defaults to `qwen2.5:7b`).
+- `--json`: Output structured radar report with step timings as JSON.
+
+#### Example Output:
+```bash
+$ uv run hnradar radar octocat --depth 10 --limit 1
+
+Step 1/5: Fingerprinting octocat... [0.42s]
+Step 2/5: Matching against 228 jobs... [0.18s]
+Step 3/5: Scanning Show HN stories (depth 10)... [1.12s]
+Step 4/5: Running Pulse on story 23345678... [2.84s]
+Step 5/5: Drafting outreach note... [1.95s]
+
+══════════════════════════════════════════════════════════════
+MATCH #1: Supabase (Score: 88, Remote: Yes)
+Role: Full-Stack Engineer | Stack: TypeScript, Go, PostgreSQL
+Show HN: "Show HN: Supabase (open source Firebase alternative)"
+Bug Cited: Comment 23349102: "Connection pooling stalls on spikes"
+Developer Repo: octocat/pg-pool-manager (Go, 420 stars)
+
+OUTREACH DRAFT (5 Lines):
+1: Hi team, I saw your post on the November Who-is-Hiring thread.
+2: A Show HN that links to supabase.com discussed connection pooling stalls under load (HN comment 23349102).
+3: I built pg-pool-manager, which manages connection queue spikes under heavy concurrency.
+4: I'd love to help your engineering team scale connection pooling.
+5: Best regards, octocat (github.com/octocat)
+══════════════════════════════════════════════════════════════
+Total execution time: 6.51s
+```
+
+---
+
 ## 5. End-to-End Practical Walkthrough: "From Zero to Warm Intro"
 
 Here is a complete scenario showing how a developer uses HN Radar to secure an interview.
@@ -361,6 +431,23 @@ Every line of code in HN Radar is strictly governed by the 10 invariant engineer
 
 ---
 
+
+### The 8 Site Client Rules (`AGENTS.md` Site Rules S1–S8)
+Introduced in PR #65, these rules govern all browser-side code in `site/hn-jobs/`:
+
+| Rule | Title | Invariant & Enforcement |
+|---|---|---|
+| **Rule S1** | **`textContent` Only** | Use `textContent` or `document.createTextNode()` exclusively. Never use `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `eval()`. Prevents XSS attacks from untrusted GitHub or Hacker News data. |
+| **Rule S2** | **Privacy-Preserving Memory** | Usernames, repository lists, search queries, and generated outreach notes must carry `data-clarity-mask="true"` to prevent recording by analytics. Never transmit personal data to external servers. |
+| **Rule S3** | **Failures and Limits Named** | Always state exact limits and failures explicitly (e.g. *"2000 or more repos"*, *"GitHub rate limit reached, try in 45m"*). Never show a blank card or silent spinner. |
+| **Rule S4** | **Async Work Cancellable** | All async network requests must pass an `AbortController.signal` so in-flight requests abort immediately when the user retypes or closes the view. |
+| **Rule S5** | **What is Copied is What is Shown** | The Copy Note button must copy the exact plaintext string rendered in the browser card; no hidden metadata or secret formatting. |
+| **Rule S6** | **One Idea, One Implementation** | The browser fit algorithm (`hn-fit.js`) must achieve 100% score parity with Python (`fingerprint.py` and `match.py`), validated against `tests/fixtures/fit_golden.json`. |
+| **Rule S7** | **Examples Validated by Real Code** | Documentation code samples must match actual JavaScript functions and Node.js test cases. |
+| **Rule S8** | **State What is Checked by Hand** | State explicitly what is validated by automated tests versus what requires manual browser verification. |
+
+---
+
 ## 7. Engineering Workflow, Human Gates & Quality Assurance
 
 HN Radar was developed through a disciplined human-in-the-loop pair-programming workflow:
@@ -373,7 +460,37 @@ HN Radar was developed through a disciplined human-in-the-loop pair-programming 
 
 ---
 
-## 7.1. Careers Static Web Portal (`site/careers/`)
+## 7.1. The `/hn-jobs/` Web Portal & Zero-Backend Browser Engine
+
+PR #42, #43, #44, #56, #57, #65, #66, #67, #75, #81, #82, and #83 transformed HN Radar into a dual-mode platform: a powerful CLI for terminal power users, and a zero-backend static web application hosted at `/hn-jobs/` (with redirect shims from old `/careers/` URLs).
+
+### Architecture & Capabilities:
+1. **Interactive Job Explorer (`site/hn-jobs/index.html`):**
+   - Search and filter across 228+ hiring listings.
+   - Filter by work mode: Remote, Hybrid, Onsite.
+   - Powered by an isolated Pagefind static index (`careers/pagefind/`, PR #43).
+2. **Hiring Trends & Tech Stack Insights (`site/hn-jobs/insights.html`):**
+   - Statistical breakdown of programming languages, frameworks, remote ratios, and hiring volume across the current Hacker News thread.
+3. **Company Deep Dives (`site/hn-jobs/company.html`):**
+   - Company profiles displaying current roles, linked Show HN stories, and user comment sentiment clusters (pros, bugs, asks).
+4. **Zero-Backend Candidate Matching (`site/hn-jobs/check.html`):**
+   - Candidates enter their GitHub username.
+   - `site/hn-jobs/hn-github.js` fetches public repositories directly from GitHub's REST API (enforcing a 2,000-repo hard cap per Rule S3).
+   - `site/hn-jobs/hn-fit.js` extracts languages, topics, and notable repositories, scoring candidates against `site/hn-jobs/signals.json` directly in JavaScript.
+   - **Candidate data never touches an external server**—all evaluation occurs inside your browser.
+5. **In-Browser Outreach Note Synthesizer (`site/hn-jobs/hn-draft.js` & `hn-ai.js`):**
+   - **Template-First Mode (Default):** Synthesizes authentic 5-line outreach notes deterministically from verified facts with zero AI hallucinations.
+   - **Built-in Browser AI (Chrome Prompt API):** If running Chrome Canary/Dev with built-in Gemini Nano (`window.ai.languageModel`), candidates can optionally reword Line 2. The proposal is verified by `HNDraft.checkClaim()`:
+     - Must start with `"A Show HN that links to <domain>"`.
+     - Must cite held comment IDs only.
+     - Must contain no invented numbers, statistics, or external links.
+     - Maximum 2 extra words allowed.
+     - If rejected after 2 attempts, falls back silently and safely to the deterministic template.
+6. **Continuous Integration CI Automation (`.github/workflows/tests.yml`):**
+   - Executes on every PR and push to `main` (PR #71).
+   - Runs `uv run pytest -q` across **1,021 Python tests**.
+   - Runs `node --test` across **206 JavaScript client tests**.
+   - Pre-review checklist Item 10 (PR #73) requires an explicit Rule 7 edge-case testing table in all PR descriptions.
 
 In addition to the CLI engine, the repository contains a static careers job portal located in `site/careers/` (developed on the stacked branch `feat/site-careers`):
 - **Zero-Build Static HTML5/CSS:** Consumes `data/jobs.json` directly using `fetch`.

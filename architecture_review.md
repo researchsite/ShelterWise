@@ -21,7 +21,7 @@ This document records the exact findings, presents the full audit table, documen
 | **1** | **Top Matches Count** | Stated `hnradar match` calculates and returns the "Top 10 matches" (`heapq.nlargest(10)`). | In `src/hnradar/match.py` (L77), `TOP_MATCHES = 3`. `match` returns the **top 3** scored jobs. The **10** belongs exclusively to `hnradar draft` (`DRAFT_MATCHES = 10` in `src/hnradar/cli.py` L357), which scans up to 10 candidates to find one meeting all 4 outreach criteria. | Fixed in diagrams and docs: `match` = top 3, `draft` = scans top 10. |
 | **2** | **PRs #34 & #36** | Described as production features: "fallback search" and "search coordinator structure". | PR #34 and #36 were **Day 11 Seeded-Defect Experiments** (`do not merge`). They deliberately introduced subtle search degradations to test whether Qodo PR review would catch them. Both were closed unmerged as designed. | Reclassified in timeline and PR registry as Day 11 Review Experiments. |
 | **3** | **"Autonomous" Pipeline** | Described an "Autonomous Engineering Factory" where Goose workers autonomously pull, implement, and PR tickets. | The Goose worker (`scripts/agent-poll.ps1` + `.goose/recipes/ticket-worker.yaml`) ran on **exactly one ticket** (Issue #5 / PR #9). Every subsequent ticket was built by hand by the developer pair-programming with Claude Sonnet, running commands manually. | Replaced "Autonomous Factory" with "Developer + AI Pair Programming with Automated Qodo Review Quality Gate". |
-| **4** | **PR #43 Branch Target** | Implied PR #43 merged into `main`. | PR #43 (`feat: careers-only full-text search with Pagefind index`) merged into the **stacked branch `feat/site-careers`**, *not* `main`. PR #42 (`feat/site-careers`) and PR #44 (`feat/careers-company`) remain **open**. | Updated architecture to document the stacked branch workflow for the Careers static site. |
+| **4** | **PR #43 Branch Target & Stack Merge** | Implied PR #43 merged directly into `main`. | PR #43 merged into stacked branch `feat/site-careers`. Subsequently, **PR #42 (`6ab1a19`) and PR #44 (`28463c1`) were fully merged into `main`**, making the complete Careers portal part of the production `main` branch. The portal was later renamed to `/hn-jobs/` in PR #83. | Documented branch stack lifecycle and confirmed full merge into `main`. |
 | **5** | **PR #1 Qodo Status** | Stated Qodo had an error on PR #1. | Qodo did not encounter an error. The user's Qodo account access was **blocked until November 11, 2026**. Once unblocked on Nov 11, `/agentic_review` ran successfully and Qodo reviewed the PR. | Clarified timeline: account access gate until Nov 11, followed by clean Qodo reviews. |
 | **6** | **Human Decision Points** | Omitted from dataflow and sequence diagrams. | Critical human gates exist: (a) ticket selection, (b) command execution, (c) Qodo suggestion triage, (d) Rule 4 manual outreach review before sending, (e) PR approvals. | Added dedicated Human Decision Points section and swimlanes. |
 | **7** | **Qodo Chronological Layers** | Presented as a static, pre-existing tool. | Qodo was introduced incrementally across 14 days: basic review (Nov 11) → poller hardening (Nov 12) → DoD quality gate (Nov 14) → review standards (Nov 17) → real-data skills (Nov 18) → round 1 remediation (Nov 19). | Documented progressive Qodo layering timeline. |
@@ -177,37 +177,47 @@ graph TD
 
 ---
 
-### 4.4. The Careers Static Site (`site/careers/`)
+### 4.4. The Static Web Portal (`site/hn-jobs/`, originally `site/careers/`)
 
-The Careers portal is an entirely decoupled static frontend residing in `site/careers/`:
-- **Data Source:** Consumes `data/jobs.json` produced by `hnradar fetch-hiring`.
-- **Search Engine:** Builds an independent **Pagefind 1.6.0** index (`site/tools/build_careers_index.py`) stored in `careers/pagefind/`. Runs completely isolated from any parent site search.
-- **Design Tokens:** Strictly implements the `--rw-*` design token palette (`--rw-text`, `--rw-orange`, `--rw-card`) supporting instantaneous light/dark themes.
-- **XSS & Content Security:** Hacker News content is rendered strictly via `textContent` after stripping bidirectional and control characters; `innerHTML` is banned.
-- **Deployment Pathway:** Maintained in the `feat/site-careers` branch stack, designed for zero-build static publishing to `rawweights.com/careers/`.
+The web portal was initially built in the `feat/site-careers` branch stack and subsequently merged into `main` via PR #42 and PR #44. In PR #83, it was renamed to `/hn-jobs/` with backward-compatible redirect shims:
+- **Data Source:** Consumes `data/jobs.json` and pre-built `site/hn-jobs/signals.json` consolidating jobs, Show HN stories, and pulse sentiment clusters.
+- **Search Engine:** Builds an independent **Pagefind 1.6.0** index stored in `careers/pagefind/` (PR #43).
+- **Zero-Backend Client Engine (`hn-fit.js` & `hn-github.js`):** Pure JavaScript port of fingerprinting and matching running 100% inside the candidate's browser, verified against Python via `fit_golden.json` (PR #65, #66, #67).
+- **Browser-Side Note Generation & On-Device AI (`hn-draft.js` & `hn-ai.js`):** Template-first 5-line outreach synthesizer with optional Chrome on-device Gemini Nano integration via `window.ai.languageModel` (PR #75).
+- **Design Tokens & Product Layout:** Unified 960px container, design tokens (`--rw-*`), and fixed post-run action bar with resize observers (PR #82).
+- **Privacy & Masking:** Microsoft Clarity analytics with `data-clarity-mask="true"` on all inputs and results (Site Rule S2, PR #81).
 
 ---
 
-## 5. "Works Now" vs "Planned / In-Progress" Status Matrix
+## 5. "Works Now" vs "Planned / In-Progress" Status Matrix (Post-PR #91)
 
 | Subsystem / Feature | Current State | Code Location | Governing Rules / PRs |
 |---|---|---|---|
-| **Hiring Thread Ingestion** | **WORKS NOW** | `src/hnradar/sources/hn.py`, `parse.py` | PR #1, #46, #53; Rules 4, 10 |
-| **Poster Reply Closed Job Filter** | **WORKS NOW** | `src/hnradar/closed.py` | PR #30; Rule 8 |
-| **Resilient Cache Write** | **WORKS NOW** | `src/hnradar/sources/hn.py` | PR #53 (Issue #52); Rule 10 |
-| **Candidate Profile Skip** | **WORKS NOW** | `src/hnradar/parse.py` (`is_candidate_profile`) | PR #46 (Issue #45) |
-| **GitHub Developer Fingerprint** | **WORKS NOW** | `src/hnradar/sources/github.py`, `fingerprint.py` | PR #6; Rule 5 (no resume scraping) |
-| **Job Matching Engine (Top 3)** | **WORKS NOW** | `src/hnradar/match.py` (`top_matches`) | PR #11; Deterministic scoring |
-| **Show HN Dual-Search & Domain Check** | **WORKS NOW** | `src/hnradar/showhn.py` | PR #33, #50; Rules 9, 10 |
-| **Platform Domain Filter** | **WORKS NOW** | `src/hnradar/showhn.py` (`is_platform_domain`) | PR #50 (Issue #38); Rule 9 |
-| **Show HN Sentiment Pulse** | **WORKS NOW** | `src/hnradar/pulse/` | PR #49 (Issue #13); Rule 7 |
-| **5-Line Outreach Draft (Top 10)** | **WORKS NOW** | `src/hnradar/draft/` | PR #51 (Issue #14); Rules 1, 2, 4 |
-| **Parser Regression Skill** | **WORKS NOW** | `.claude/skills/verify-jobs-parse/` | PR #48; Quality Gate |
-| **Careers Web Pages (Static)** | **IN PROGRESS (Branch Stack)** | `site/careers/` (on branch `feat/site-careers`) | PR #42 (OPEN against `main`) |
-| **Careers Pagefind Search Index** | **IN PROGRESS (Branch Stack)** | `site/tools/build_careers_index.py` | PR #43 (MERGED into `feat/site-careers`) |
-| **Company Detail Pages** | **IN PROGRESS (Branch Stack)** | `site/careers/company.html` | PR #44 (OPEN against `feat/site-careers`) |
-| **Pre-Flight URL Reputation Checker** | **PLANNED (Issue #27)** | Not yet started | Issue #27 (Open); Rule 4 |
-| **Autonomous Multi-Agent Fleet** | **HISTORICAL EXPERIMENT** | `scripts/agent-poll.ps1` (ran on PR #9 only) | Manual pair-programming remains current engine |
+| **Hiring Thread Ingestion** | 🟢 **WORKS NOW** | `src/hnradar/sources/hn.py`, `parse.py` | PR #1, #46, #53, #60, #80, #86; Rules 4, 10 |
+| **Poster Reply Closed Job Filter** | 🟢 **WORKS NOW** | `src/hnradar/closed.py` | PR #30; Rule 8 |
+| **Resilient Cache Write** | 🟢 **WORKS NOW** | `src/hnradar/sources/hn.py` | PR #53 (Issue #52); Rule 10 |
+| **Candidate Profile Skip** | 🟢 **WORKS NOW** | `src/hnradar/parse.py` (`is_candidate_profile`) | PR #46 (Issue #45) |
+| **Parser Disambiguation & Sentence Roles** | 🟢 **WORKS NOW** | `src/hnradar/parse.py` | PR #62, #79, #84, #87 (Issues #61, #63, #77, #78) |
+| **Work Mode Classification (`hybrid`/`remote`/`onsite`)** | 🟢 **WORKS NOW** | `src/hnradar/parse.py`, `match.py` | PR #89, #90, #91 (Issue #76) |
+| **GitHub Developer Fingerprint** | 🟢 **WORKS NOW** | `src/hnradar/sources/github.py`, `fingerprint.py` | PR #6; Rule 5 (no resume scraping) |
+| **Job Matching Engine (Top 3)** | 🟢 **WORKS NOW** | `src/hnradar/match.py` (`top_matches`) | PR #24; Deterministic scoring |
+| **Show HN Dual-Search & Domain Check** | 🟢 **WORKS NOW** | `src/hnradar/showhn.py` | PR #33, #50; Rules 9, 10 |
+| **Platform Domain Filter** | 🟢 **WORKS NOW** | `src/hnradar/showhn.py` (`is_platform_domain`) | PR #50 (Issue #38); Rule 9 |
+| **Show HN Sentiment Pulse** | 🟢 **WORKS NOW** | `src/hnradar/pulse/` | PR #49 (Issue #13); Rule 7 |
+| **5-Line Outreach Draft (Top 10)** | 🟢 **WORKS NOW** | `src/hnradar/draft/` | PR #51 (Issue #14); Rules 1, 2, 4 |
+| **End-to-End Pipeline Orchestration (`radar`)** | 🟢 **WORKS NOW** | `src/hnradar/radar.py`, `steps.py` | PR #59, #64 (Issues #15, #55); Rules 6, 10 |
+| **Continuous Integration CI Automation** | 🟢 **WORKS NOW** | `.github/workflows/tests.yml` | PR #71 (Issue #70); 1,021 Python + 206 Node tests |
+| **Rule 7 Edge-Case Table Requirement** | 🟢 **WORKS NOW** | `AGENTS.md` (Checklist item 10) | PR #73 (Issue #72); Rule 7 |
+| **Careers Web Pages (Static at `/hn-jobs/`)** | 🟢 **WORKS NOW** | `site/hn-jobs/` | PR #42, #82, #83; Merged to `main` |
+| **Careers Pagefind Search Index** | 🟢 **WORKS NOW** | `careers/pagefind/`, `build_careers_index.py` | PR #43; Merged to `main` |
+| **Company Detail Pages** | 🟢 **WORKS NOW** | `site/hn-jobs/company.html` | PR #44; Merged to `main` |
+| **Zero-Backend In-Browser Matcher (`hn-fit.js`)** | 🟢 **WORKS NOW** | `site/hn-jobs/hn-fit.js`, `signals.json` | PR #65, #66, #67; Rules S1-S8 |
+| **Browser Outreach Synthesizer & Gemini Nano** | 🟢 **WORKS NOW** | `site/hn-jobs/hn-draft.js`, `hn-ai.js` | PR #75; Template + Chrome Prompt API |
+| **Privacy-Preserving Field Masking** | 🟢 **WORKS NOW** | `includes/analytics.js` (`data-clarity-mask="true"`) | PR #81; Site Rule S2 |
+| **Pre-Flight URL Reputation Checker** | 🔵 **PLANNED** | Roadmap candidate | Issue #27 (Open); Rule 4 |
+| **Multi-Tenant Platform Allowlist Expansion** | 🔵 **PLANNED** | Roadmap candidate | Issue #38 follow-up |
+| **Autonomous Poller & Goose Worker Spike** | 🟣 **HISTORICAL SPIKE** | `scripts/agent-poll.ps1` | Tested on Issue #5 / PR #9 only |
+| **Seeded-Defect Qodo Detection Experiments** | 🟣 **HISTORICAL SPIKE** | Closed unmerged (`do not merge`) | PR #34, PR #36 (Day 11 Hackathon benchmark) |
 
 ---
 
@@ -233,3 +243,31 @@ The Careers portal is an entirely decoupled static frontend residing in `site/ca
    - Correct command documentation for `hnradar match` (top 3) and `hnradar draft` (top 10 evaluation).
    - Document Rule 4 human review requirement before sending.
    - Add the Careers static site reference.
+
+
+---
+
+## 7. Phase 2 Expansion Audit (PRs #59 through #91)
+
+Between November 20 and November 30, 2026, 24 new Pull Requests (PRs #59 through #91) were introduced and merged into `main`, expanding the repository to **52 Pull Requests** and transforming HN Radar from a purely terminal tool into a dual-mode platform.
+
+### Key Architectural Audits in Phase 2:
+1. **The `hnradar radar` Pipeline (PR #59, #64):**
+   - Chains the entire intelligence stack: `fingerprint` &rarr; `match` &rarr; `showhn` &rarr; `pulse` &rarr; `draft`.
+   - Halts immediately upon any fatal step failure with status `failed` (Rules 6 & 10).
+   - `--depth` parameter (default 10) allows lookahead past the top 3 matches down into the candidate rankings to find companies with genuine Show HN bug citations.
+2. **In-Browser Match Engine Parity (`site/hn-jobs/hn-fit.js` - PR #65, #66, #67):**
+   - Pure JavaScript port with zero external dependencies.
+   - Parity verified against Python via 5,798-line `tests/fixtures/fit_golden.json`.
+   - Client-side pagination enforcing 2,000-repo hard cap (Site Rule S3).
+   - DOM updates rendered exclusively via `textContent` (Site Rule S1).
+3. **On-Device Chrome Gemini Nano Integration (`site/hn-jobs/hn-draft.js` & `hn-ai.js` - PR #75):**
+   - Template-first deterministic generator is the default mode.
+   - Optional AI mode calls Chrome's built-in `window.ai.languageModel` (Gemini Nano) to reword Line 2 only.
+   - Governed by `HNDraft.checkClaim()`: starts with `"A Show HN that links to <domain>"`, cites held comment IDs only, contains no invented numbers/links, and contains &le; 2 extra words.
+4. **Tri-Modal Work Taxonomy (PR #89, #90, #91):**
+   - Classifies jobs into `remote`, `hybrid`, `onsite`, and `null`.
+   - Hybrid positions annotate match reasons with `(the post says hybrid)` without altering remote scoring bonuses.
+5. **Continuous Integration Automation (PR #71, #73):**
+   - GitHub Actions workflow (`.github/workflows/tests.yml`) running `uv run pytest -q` (1,021 tests) and `node --test` (206 tests) on every PR.
+   - Pre-review checklist Item 10 mandates an explicit Rule 7 edge-case testing table in all PR descriptions.
