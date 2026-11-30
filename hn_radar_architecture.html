@@ -363,12 +363,12 @@
   </header>
 
   <nav class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('tab-diagram')">Interactive System Map</button>
-    <button class="tab-btn" onclick="switchTab('tab-mermaid')">Mermaid Architecture & Deep Dives (6)</button>
-    <button class="tab-btn" onclick="switchTab('tab-timeline')">PR Evolution Timeline (52 PRs)</button>
-    <button class="tab-btn" onclick="switchTab('tab-subsystems')">Subsystems Directory</button>
-    <button class="tab-btn" onclick="switchTab('tab-governance')">AGENTS.md Governance</button>
-    <button class="tab-btn" onclick="switchTab('tab-status')">Works Now vs Planned & Human Gates</button>
+    <button class="tab-btn active" onclick="switchTab(\'tab-diagram\', this)">Interactive System Map</button>
+    <button class="tab-btn" onclick="switchTab(\'tab-mermaid\', this)">Mermaid Architecture & Deep Dives (6)</button>
+    <button class="tab-btn" onclick="switchTab(\'tab-timeline\', this)">PR Evolution Timeline (52 PRs)</button>
+    <button class="tab-btn" onclick="switchTab(\'tab-subsystems\', this)">Subsystems Directory</button>
+    <button class="tab-btn" onclick="switchTab(\'tab-governance\', this)">AGENTS.md Governance</button>
+    <button class="tab-btn" onclick="switchTab(\'tab-status\', this)">Works Now vs Planned & Human Gates</button>
   </nav>
 
   <!-- TAB 1: DIAGRAM -->
@@ -768,10 +768,10 @@
 
       <!-- Filter Controls -->
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0;">
-        <button class="status-filter-btn active" onclick="filterStatus('all')">All Items (20)</button>
-        <button class="status-filter-btn" onclick="filterStatus('works-now')">🟢 Works Now on main (16)</button>
-        <button class="status-filter-btn" onclick="filterStatus('planned')">🔵 Planned Roadmap (2)</button>
-        <button class="status-filter-btn" onclick="filterStatus('experiment')">🟣 Historical Spike (2)</button>
+        <button class="status-filter-btn active" onclick="filterStatus('all', this)">All Items (21)</button>
+        <button class="status-filter-btn" onclick="filterStatus('works-now', this)">🟢 Works Now on main (17)</button>
+        <button class="status-filter-btn" onclick="filterStatus('planned', this)">🔵 Planned Roadmap (2)</button>
+        <button class="status-filter-btn" onclick="filterStatus('experiment', this)">🟣 Historical Spike (2)</button>
       </div>
 
       <!-- Status Grid -->
@@ -943,8 +943,52 @@
           <div style="font-size: 0.75rem; color: var(--text-muted);"><b>Files:</b> <code>.claude/skills/verify-jobs-parse/</code> | <b>PR:</b> #48</div>
         </div>
 
-        <!-- In-Progress Stacked Branch Cards -->
-        
+        <!-- Planned Roadmap Items -->
+        <div class="status-card" data-cat="planned" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">Pre-Flight URL Reputation Checker</h4>
+            <span style="background: rgba(49, 130, 206, 0.2); color: #63b3ed; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🔵 PLANNED</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Pre-flight validation to inspect company domains against phishing/malware registries before generating outreach drafts.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>Status:</b> Issue #27 (Open) | <b>Governing Rule:</b> Rule 4</div>
+        </div>
+
+        <div class="status-card" data-cat="planned" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">Multi-Tenant Platform Allowlist</h4>
+            <span style="background: rgba(49, 130, 206, 0.2); color: #63b3ed; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🔵 PLANNED</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Support company sub-paths on platforms like Notion, Substack, and Hashnode for Show HN lookup while preventing root platform leakage.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>Status:</b> Issue #38 Follow-up | <b>Governing Rule:</b> Rule 9</div>
+        </div>
+
+        <!-- Historical Experiments / Spikes -->
+        <div class="status-card" data-cat="experiment" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">Autonomous Multi-Agent Fleet / Goose Worker</h4>
+            <span style="background: rgba(128, 90, 213, 0.2); color: #b794f4; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🟣 HISTORICAL SPIKE</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            Autonomous poller and Goose agent recipe tested on Issue #5 / PR #9 only. Production standard remains developer pair-programming with Claude Sonnet + Qodo review bot.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>Status:</b> Tested on PR #9 | <b>Code:</b> <code>scripts/agent-poll.ps1</code></div>
+        </div>
+
+        <div class="status-card" data-cat="experiment" style="background: var(--bg-canvas); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #fff;">Seeded-Defect Qodo Detection Experiments</h4>
+            <span style="background: rgba(128, 90, 213, 0.2); color: #b794f4; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold;">🟣 HISTORICAL SPIKE</span>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">
+            PR #34 and PR #36 introduced intentional search bugs during Day 11 benchmark testing to evaluate Qodo review bot detection capabilities. Closed unmerged as planned.
+          </p>
+          <div style="font-size: 0.75rem; color: #a0aec0;"><b>Status:</b> Closed Unmerged | <b>PRs:</b> #34, #36</div>
+        </div>
+      </div>
 
       <!-- Human Decision Points Panel -->
       <div style="margin-top: 32px; background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 20px;">
@@ -1503,7 +1547,8 @@
       "No absolute paths"
     ],
     "qodo_pr": "43"
-  }    "cli_radar": {
+  },
+  "cli_radar": {
         "id": "cli_radar",
         "name": "radar CLI",
         "category": "CLI Layer",
@@ -1795,7 +1840,7 @@
     "merged": true,
     "diagram": "graph TD\n  A[\"CLI commands\"] --> B[\"Fetch HN JSON\"] --> C{\"Valid response?\"}\n  C -- \"yes\" --> D[\"Write cache\"] --> E{\"Write fails?\"}\n  C -- \"no\" --> H[\"Raise error\"]\n  E -- \"yes\" --> F[\"Warn once\"] --> G[\"Return data\"]\n  E -- \"no\" --> G",
     "note": "Resilient cache writing: an unwritable or permission-denied cache directory emits a single safe warning to stderr and returns the fetched data instead of crashing the CLI command."
-  }
+  },
   "42": {
       "title": "feat: HN Radar careers site pages (#23)",
       "merged": true,
@@ -2028,9 +2073,19 @@
       document.getElementById('mermaid-active-meta').textContent = firstLine + ' • ' + lines.length + ' lines • Validated syntax';
 
       const target = document.getElementById('mermaid-viewer-target');
-      target.removeAttribute('data-processed');
-      target.innerHTML = item.diagram;
-      mermaid.init(undefined, target);
+      try {
+        const id = 'mermaid-svg-' + idx + '-' + Date.now();
+        mermaid.render(id, item.diagram).then(({ svg }) => {
+          target.innerHTML = svg;
+        }).catch(err => {
+          console.warn('Mermaid render catch:', err);
+          target.removeAttribute('data-processed');
+          target.textContent = item.diagram;
+          try { mermaid.init(undefined, target); } catch (e) {}
+        });
+      } catch (e) {
+        console.warn('Mermaid synchronous catch:', e);
+      }
     }
 
     function copyMermaidSource() {
@@ -2042,11 +2097,21 @@
       });
     }
 
-    function switchTab(tabId) {
+    function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      event.target.classList.add('active');
-      document.getElementById(tabId).classList.add('active');
+      
+      const targetBtn = btn || (window.event ? (window.event.target.closest('.tab-btn') || window.event.target) : null);
+      if (targetBtn && targetBtn.classList) {
+        targetBtn.classList.add('active');
+      } else {
+        const fallback = document.querySelector(`.tab-btn[onclick*="${tabId}"]`);
+        if (fallback) fallback.classList.add('active');
+      }
+      
+      const pane = document.getElementById(tabId);
+      if (pane) pane.classList.add('active');
+
       if (tabId === 'tab-mermaid') selectMermaidDiagram(currentMermaidIdx);
       if (tabId === 'tab-timeline') renderTimeline();
       if (tabId === 'tab-subsystems') renderSubsystems();
@@ -2143,12 +2208,31 @@
 
     function filterCategory(cat, btn) {
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      const targetBtn = btn || (window.event ? (window.event.target.closest('.filter-btn') || window.event.target) : null);
+      if (targetBtn && targetBtn.classList) {
+        targetBtn.classList.add('active');
+      } else {
+        const fallback = document.querySelector(`.filter-btn[onclick*="${cat}"]`);
+        if (fallback) fallback.classList.add('active');
+      }
+
       document.querySelectorAll('.svg-node').forEach(node => {
         const compId = node.getAttribute('data-comp-id');
         const comp = componentsData[compId];
         if (!comp) return;
-        node.style.opacity = (cat === 'all' || comp.category === cat) ? '1' : '0.2';
+        let matches = false;
+        if (cat === 'all') {
+          matches = true;
+        } else if (comp.category === cat) {
+          matches = true;
+        } else if (cat === 'Autonomous Factory' && (comp.category === 'Autonomous Factory' || comp.category === 'Continuous Integration' || comp.category === 'Experimental Automation')) {
+          matches = true;
+        } else if (cat === 'Scoring & Matching' && (comp.category === 'Scoring & Matching' || comp.category === 'Matching & Filtering')) {
+          matches = true;
+        } else if (cat === 'CLI Layer' && (comp.category === 'CLI Layer' || comp.category === 'Company Radar')) {
+          matches = true;
+        }
+        node.style.opacity = matches ? '1' : '0.2';
       });
     }
 
